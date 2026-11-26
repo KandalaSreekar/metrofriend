@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">Location Tracker</string>
+    <string name="app_name">MetroDost</string>
+    <string name="sign_in_headline">Your metro dost.</string>
+    <string name="sign_in_body">Find your way around the Hyderabad Metro.</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="sign_in_busy">Signing in…</string>
 </resources>

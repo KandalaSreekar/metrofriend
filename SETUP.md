@@ -11,7 +11,7 @@ Do these once. After that, every merge to `main` ships to Play internal testing 
 
 ## 2. Firebase
 1. Create a project at console.firebase.google.com.
-2. Add an Android app with package `com.sreekar.locationtracker`. Add a second one for `com.sreekar.locationtracker.debug` (debug builds).
+2. Add an Android app with package `com.sreekar.metrodost`. Add a second one for `com.sreekar.metrodost.debug` (debug builds).
 3. Add your **SHA-1** fingerprints to each app:
    - Debug: `cd D:\location-tracker` then `gradlew signingReport`
    - Release: after enabling Play App Signing, copy the **app signing key** SHA-1 from Play Console -> Test and release -> App integrity.

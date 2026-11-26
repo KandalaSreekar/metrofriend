@@ -1,9 +1,9 @@
-package com.sreekar.locationtracker.ui.items
+package com.sreekar.metrodost.ui.items
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sreekar.locationtracker.data.Item
-import com.sreekar.locationtracker.data.ItemRepository
+import com.sreekar.metrodost.data.Item
+import com.sreekar.metrodost.data.ItemRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

@@ -1,4 +1,4 @@
-package com.sreekar.locationtracker.data
+package com.sreekar.metrodost.data
 
 /** App-level model. The UI only ever sees this, never Firestore types. */
 data class Item(

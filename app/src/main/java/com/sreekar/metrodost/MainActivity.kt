@@ -1,4 +1,4 @@
-package com.sreekar.locationtracker
+package com.sreekar.metrodost
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,12 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.sreekar.locationtracker.data.AuthRepository
-import com.sreekar.locationtracker.data.ItemRepository
-import com.sreekar.locationtracker.data.ThemeMode
-import com.sreekar.locationtracker.ui.auth.SignInScreen
-import com.sreekar.locationtracker.ui.items.ItemsScreen
-import com.sreekar.locationtracker.ui.theme.AppTheme
+import com.sreekar.metrodost.data.AuthRepository
+import com.sreekar.metrodost.data.ItemRepository
+import com.sreekar.metrodost.data.ThemeMode
+import com.sreekar.metrodost.ui.auth.SignInScreen
+import com.sreekar.metrodost.ui.items.ItemsScreen
+import com.sreekar.metrodost.ui.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

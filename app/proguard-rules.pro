@@ -1,2 +1,2 @@
 # Firestore maps documents to these classes by reflection.
--keep class com.sreekar.locationtracker.data.ItemDocument { *; }
+-keep class com.sreekar.metrodost.data.ItemDocument { *; }

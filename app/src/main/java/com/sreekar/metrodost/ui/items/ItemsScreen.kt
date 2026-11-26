@@ -1,4 +1,4 @@
-package com.sreekar.locationtracker.ui.items
+package com.sreekar.metrodost.ui.items
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -41,11 +41,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.sreekar.locationtracker.data.AuthRepository
-import com.sreekar.locationtracker.data.Item
-import com.sreekar.locationtracker.data.ItemRepository
-import com.sreekar.locationtracker.data.ThemeMode
-import com.sreekar.locationtracker.data.UserInfo
+import com.sreekar.metrodost.data.AuthRepository
+import com.sreekar.metrodost.data.Item
+import com.sreekar.metrodost.data.ItemRepository
+import com.sreekar.metrodost.data.ThemeMode
+import com.sreekar.metrodost.data.UserInfo
 import kotlinx.coroutines.launch
 
 /** null = closed, NEW = adding, otherwise editing that item. */

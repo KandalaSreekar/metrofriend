@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "location-tracker"
+rootProject.name = "metrodost"
 include(":app")

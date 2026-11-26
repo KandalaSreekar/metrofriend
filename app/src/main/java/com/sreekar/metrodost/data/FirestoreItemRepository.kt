@@ -1,4 +1,4 @@
-package com.sreekar.locationtracker.data
+package com.sreekar.metrodost.data
 
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.FirebaseFirestore

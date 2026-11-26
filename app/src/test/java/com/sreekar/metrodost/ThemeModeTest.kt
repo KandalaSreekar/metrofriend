@@ -1,6 +1,6 @@
-package com.sreekar.locationtracker
+package com.sreekar.metrodost
 
-import com.sreekar.locationtracker.data.ThemeMode
+import com.sreekar.metrodost.data.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

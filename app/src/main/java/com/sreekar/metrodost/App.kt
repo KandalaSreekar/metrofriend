@@ -1,11 +1,11 @@
-package com.sreekar.locationtracker
+package com.sreekar.metrodost
 
 import android.app.Application
 import com.google.firebase.FirebaseApp
-import com.sreekar.locationtracker.data.AuthRepository
-import com.sreekar.locationtracker.data.FirestoreItemRepository
-import com.sreekar.locationtracker.data.ItemRepository
-import com.sreekar.locationtracker.data.ThemeRepository
+import com.sreekar.metrodost.data.AuthRepository
+import com.sreekar.metrodost.data.FirestoreItemRepository
+import com.sreekar.metrodost.data.ItemRepository
+import com.sreekar.metrodost.data.ThemeRepository
 
 /** Manual dependency container. Swap implementations here (e.g. Firestore -> Neon) without touching the UI. */
 class App : Application() {

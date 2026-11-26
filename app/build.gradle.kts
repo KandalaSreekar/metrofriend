@@ -14,14 +14,14 @@ if (file("google-services.json").exists()) {
 val appVersionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
 
 android {
-    namespace = "com.sreekar.locationtracker"
+    namespace = "com.sreekar.metrodost"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
         // Permanent once uploaded to Play. Change it before the first upload if needed.
-        applicationId = "com.sreekar.locationtracker"
+        applicationId = "com.sreekar.metrodost"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode
