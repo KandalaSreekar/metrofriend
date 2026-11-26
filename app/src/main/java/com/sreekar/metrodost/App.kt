@@ -3,7 +3,10 @@ package com.sreekar.metrodost
 import android.app.Application
 import com.google.firebase.FirebaseApp
 import com.sreekar.metrodost.data.AuthRepository
+import com.sreekar.metrodost.data.DemoAuthRepository
+import com.sreekar.metrodost.data.FirebaseAuthRepository
 import com.sreekar.metrodost.data.FirestoreItemRepository
+import com.sreekar.metrodost.data.InMemoryItemRepository
 import com.sreekar.metrodost.data.ItemRepository
 import com.sreekar.metrodost.data.ThemeRepository
 
@@ -12,7 +15,7 @@ class App : Application() {
     lateinit var themeRepository: ThemeRepository
         private set
 
-    /** Null when app/google-services.json was missing at build time. */
+    /** Null only in a release build made without app/google-services.json. */
     var authRepository: AuthRepository? = null
         private set
     var itemRepository: ItemRepository? = null
@@ -22,9 +25,12 @@ class App : Application() {
         super.onCreate()
         themeRepository = ThemeRepository(this)
         if (FirebaseApp.getApps(this).isNotEmpty()) {
-            val auth = AuthRepository(this)
+            val auth = FirebaseAuthRepository(this)
             authRepository = auth
             itemRepository = FirestoreItemRepository(auth)
+        } else if (BuildConfig.DEBUG) {
+            authRepository = DemoAuthRepository()
+            itemRepository = InMemoryItemRepository.withSampleItems()
         }
     }
 }
