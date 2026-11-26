@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+.kotlin/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+# Secrets: never commit these
+app/google-services.json
+*.jks
+*.keystore
+keystore.properties
+play-service-account.json
