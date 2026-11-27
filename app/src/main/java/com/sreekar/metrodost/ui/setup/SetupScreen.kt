@@ -1,6 +1,8 @@
 package com.sreekar.metrodost.ui.setup
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,27 +54,31 @@ data class SetupState(
     val backgroundLocation: Boolean,
     val overlay: Boolean,
     val notifications: Boolean,
+    val battery: Boolean,
     val locationDenied: Boolean,
 ) {
-    val complete: Boolean get() = location && backgroundLocation && overlay && notifications
+    val complete: Boolean get() = location && backgroundLocation && overlay && notifications && battery
 }
+
+fun currentSetupState(context: Context, locationDenied: Boolean = false) = SetupState(
+    location = TrackingPermissions.hasLocation(context),
+    backgroundLocation = TrackingPermissions.hasBackgroundLocation(context),
+    overlay = TrackingPermissions.canDrawOverlays(context),
+    notifications = TrackingPermissions.hasNotifications(context),
+    battery = TrackingPermissions.ignoresBatteryOptimizations(context),
+    locationDenied = locationDenied,
+)
 
 @Composable
 fun SetupScreen(onFinish: () -> Unit) {
     val context = LocalContext.current
-    fun read(denied: Boolean = false) = SetupState(
-        location = TrackingPermissions.hasLocation(context),
-        backgroundLocation = TrackingPermissions.hasBackgroundLocation(context),
-        overlay = TrackingPermissions.canDrawOverlays(context),
-        notifications = TrackingPermissions.hasNotifications(context),
-        locationDenied = denied,
-    )
+    fun read(denied: Boolean = false) = currentSetupState(context, denied)
     var state by remember { mutableStateOf(read()) }
     var showDisclosure by remember { mutableStateOf(false) }
 
     LifecycleResumeEffect(Unit) {
         state = read(state.locationDenied)
-        StationTracker.sync(context)
+        StationTracker.sync(context, "Setup")
         onPauseOrDispose { }
     }
 
@@ -81,7 +87,7 @@ fun SetupScreen(onFinish: () -> Unit) {
     }
     val backgroundLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         state = read(state.locationDenied)
-        StationTracker.sync(context)
+        StationTracker.sync(context, "Setup")
     }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) context.startActivity(TrackingPermissions.appSettingsIntent(context))
@@ -104,6 +110,13 @@ fun SetupScreen(onFinish: () -> Unit) {
         onAllowNotifications = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
+        onAllowBattery = {
+            try {
+                context.startActivity(TrackingPermissions.batteryOptimizationIntent(context))
+            } catch (_: ActivityNotFoundException) {
+                context.startActivity(TrackingPermissions.appSettingsIntent(context))
             }
         },
         onFinish = onFinish,
@@ -129,6 +142,7 @@ fun SetupContent(
     onAllowBackground: () -> Unit,
     onAllowOverlay: () -> Unit,
     onAllowNotifications: () -> Unit,
+    onAllowBattery: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -190,6 +204,16 @@ fun SetupContent(
                 enabled = true,
                 actionLabel = stringResource(R.string.setup_allow),
                 onAction = onAllowNotifications,
+            )
+            Spacer(Modifier.height(12.dp))
+            SetupStep(
+                number = 5,
+                title = stringResource(R.string.setup_battery_title),
+                body = stringResource(R.string.setup_battery_body),
+                done = state.battery,
+                enabled = true,
+                actionLabel = stringResource(R.string.setup_allow),
+                onAction = onAllowBattery,
             )
             Spacer(Modifier.height(16.dp))
             Text(
@@ -269,12 +293,14 @@ private fun SetupContentPreview() {
                 backgroundLocation = false,
                 overlay = false,
                 notifications = false,
+                battery = false,
                 locationDenied = false,
             ),
             onAllowLocation = {},
             onAllowBackground = {},
             onAllowOverlay = {},
             onAllowNotifications = {},
+            onAllowBattery = {},
             onFinish = {},
         )
     }

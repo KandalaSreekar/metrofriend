@@ -3,6 +3,8 @@ package com.sreekar.metrodost
 import android.app.Application
 import com.sreekar.metrodost.bubble.StationBubble
 import com.sreekar.metrodost.data.AndroidPlaceSearch
+import com.sreekar.metrodost.data.EventLog
+import com.sreekar.metrodost.data.FileEventLog
 import com.sreekar.metrodost.data.FusedLocationSource
 import com.sreekar.metrodost.data.LocalPresetRouteRepository
 import com.sreekar.metrodost.data.LocationSource
@@ -12,9 +14,12 @@ import com.sreekar.metrodost.data.SetupRepository
 import com.sreekar.metrodost.data.ThemeRepository
 import com.sreekar.metrodost.trip.TripAlerter
 import com.sreekar.metrodost.trip.TripManager
+import java.io.File
 
 /** Manual dependency container. Swap implementations here (e.g. local storage -> a backend) without touching the UI. */
 class App : Application() {
+    lateinit var eventLog: EventLog
+        private set
     lateinit var themeRepository: ThemeRepository
         private set
     lateinit var setupRepository: SetupRepository
@@ -34,13 +39,14 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        eventLog = FileEventLog(File(filesDir, "event-log.tsv"))
         themeRepository = ThemeRepository(this)
         setupRepository = SetupRepository(this)
         presetRoutes = LocalPresetRouteRepository(this)
         placeSearch = AndroidPlaceSearch(this)
         locationSource = FusedLocationSource(this)
-        tripManager = TripManager(this)
+        tripManager = TripManager(this, eventLog)
         tripAlerter = TripAlerter(this) { themeRepository.mode.value }
-        stationBubble = StationBubble(this, { themeRepository.mode.value }, presetRoutes, tripManager)
+        stationBubble = StationBubble(this, { themeRepository.mode.value }, presetRoutes, tripManager, eventLog)
     }
 }

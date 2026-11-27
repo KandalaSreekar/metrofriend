@@ -92,10 +92,12 @@ class TripService : Service() {
         events.forEach { event ->
             when (event) {
                 is TripEvent.Alert -> {
+                    app.eventLog.add("TRIP", "Alert: ${event.alert.message}")
                     app.tripAlerter.alert(event.alert)
                     notifications.notify(ALERT_NOTIFICATION_ID, alertNotification(event.alert.title, event.alert.detail))
                 }
                 is TripEvent.Arrived -> {
+                    app.eventLog.add("TRIP", "Arrived at ${event.destination.name}. Trip ended.")
                     app.stationBubble.dismissUntilLeave(event.destination.id)
                     notifications.notify(
                         ALERT_NOTIFICATION_ID,

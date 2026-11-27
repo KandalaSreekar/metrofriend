@@ -15,6 +15,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import com.sreekar.metrodost.MainActivity
 import com.sreekar.metrodost.R
+import com.sreekar.metrodost.data.EventLog
 import com.sreekar.metrodost.data.PresetRoute
 import com.sreekar.metrodost.data.PresetRouteRepository
 import com.sreekar.metrodost.data.PresetSuggestion
@@ -34,6 +35,7 @@ class StationBubble(
     private val themeMode: () -> ThemeMode,
     private val presets: PresetRouteRepository,
     private val tripManager: TripManager,
+    private val log: EventLog,
 ) {
     private val appContext = context.applicationContext
     private val windowManager = appContext.getSystemService(WindowManager::class.java)
@@ -55,7 +57,17 @@ class StationBubble(
     private val bubbleParams = overlayParams(bubbleSize, bubbleSize)
 
     fun show(station: MetroStation) {
-        if (station.id in dismissed || tripManager.isActive || !TrackingPermissions.canDrawOverlays(appContext)) return
+        val blocked = when {
+            station.id in dismissed -> "you dismissed it here until you leave"
+            tripManager.isActive -> "a trip is in progress"
+            !TrackingPermissions.canDrawOverlays(appContext) -> "'Display over other apps' is off"
+            else -> null
+        }
+        if (blocked != null) {
+            log.add("BUBBLE", "No bubble at ${station.name}: $blocked.")
+            return
+        }
+        log.add("BUBBLE", "Bubble shown for ${station.name}.")
         this.station = station
         if (card.isShowing) {
             closeCard()
@@ -86,7 +98,10 @@ class StationBubble(
     }
 
     private fun dismiss() {
-        station?.let { dismissed += it.id }
+        station?.let {
+            dismissed += it.id
+            log.add("BUBBLE", "Not taking the metro at ${it.name}. Hidden until you leave.")
+        }
         removeAll()
     }
 
@@ -261,6 +276,10 @@ class StationBubble(
         bubble?.visibility = View.GONE
         val suggestion = PresetSuggestion.suggest(presets.presets.value, current.id, LocalTime.now(MetroHours.ZONE))
         val suggestedRoute = suggestion?.let { RoutePlanner.plan(it.fromStationId, it.toStationId) }
+        log.add(
+            "BUBBLE",
+            "Card opened at ${current.name}: " + (suggestion?.let { "asked 'Going to ${it.name}?'" } ?: "no preset starts here") + ".",
+        )
         card.show {
             AppTheme(themeMode()) {
                 StationCardOverlay(
@@ -283,11 +302,14 @@ class StationBubble(
 
     private fun startPreset(preset: PresetRoute) {
         val route = RoutePlanner.plan(preset.fromStationId, preset.toStationId) ?: return
-        dismiss()
+        log.add("BUBBLE", "Yes, going to ${preset.name}.")
+        station?.let { dismissed += it.id }
+        removeAll()
         tripManager.start(route)
     }
 
     private fun openWhereTo(station: MetroStation) {
+        log.add("BUBBLE", "Somewhere else, from ${station.name}.")
         closeCard()
         appContext.startActivity(
             Intent(appContext, MainActivity::class.java)

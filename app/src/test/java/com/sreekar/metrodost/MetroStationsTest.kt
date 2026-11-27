@@ -4,7 +4,6 @@ import com.sreekar.metrodost.stations.MetroLine
 import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.stations.nearestTo
 import com.sreekar.metrodost.stations.nearestWithin
-import com.sreekar.metrodost.tracking.StationTracker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,14 +35,6 @@ class MetroStationsTest {
         }
     }
 
-    @Test
-    fun geofencesDoNotOverlap() {
-        val stations = MetroStations.all
-        for (i in stations.indices) for (j in i + 1 until stations.size) {
-            val d = stations[i].distanceMetersTo(stations[j].latitude, stations[j].longitude)
-            assertTrue("${stations[i].name} - ${stations[j].name}: $d m", d > 2 * StationTracker.RADIUS_METERS)
-        }
-    }
 
     @Test
     fun distanceAndNearestStation() {

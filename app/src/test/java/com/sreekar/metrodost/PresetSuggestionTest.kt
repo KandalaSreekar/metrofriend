@@ -21,14 +21,14 @@ class PresetSuggestionTest {
     }
 
     @Test
-    fun noSuggestionAtOtherStationsOrFarFromTheUsualTime() {
+    fun noSuggestionAtStationsWhereNoPresetStarts() {
         assertNull(PresetSuggestion.suggest(all, "ameerpet", LocalTime.of(9, 0)))
-        assertNull(PresetSuggestion.suggest(all, "hitec-city", LocalTime.of(9, 0)))
     }
 
     @Test
-    fun timeWindowWrapsAroundMidnight() {
+    fun nearestTimeWrapsAroundMidnight() {
         val late = PresetRoute("4", "Late", "ameerpet", "uppal", LocalTime.of(23, 30))
-        assertEquals(late, PresetSuggestion.suggest(listOf(late), "ameerpet", LocalTime.of(0, 30)))
+        val early = PresetRoute("5", "Early", "ameerpet", "miyapur", LocalTime.of(6, 0))
+        assertEquals(late, PresetSuggestion.suggest(listOf(early, late), "ameerpet", LocalTime.of(0, 30)))
     }
 }

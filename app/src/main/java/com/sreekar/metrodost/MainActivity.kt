@@ -15,14 +15,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sreekar.metrodost.data.PresetRoute
 import com.sreekar.metrodost.data.ThemeMode
 import com.sreekar.metrodost.stations.RoutePlanner
 import com.sreekar.metrodost.tracking.StationTracker
+import com.sreekar.metrodost.ui.log.TripLogScreen
 import com.sreekar.metrodost.ui.routes.EditRouteScreen
 import com.sreekar.metrodost.ui.routes.RoutesScreen
 import com.sreekar.metrodost.ui.setup.SetupScreen
+import com.sreekar.metrodost.ui.setup.currentSetupState
 import com.sreekar.metrodost.ui.theme.AppTheme
 import com.sreekar.metrodost.ui.trip.WhereToScreen
 
@@ -30,6 +34,8 @@ private sealed interface Screen {
     data object Routes : Screen
     data class EditRoute(val preset: PresetRoute?) : Screen
     data class WhereTo(val fromStationId: String?) : Screen
+    data object Setup : Screen
+    data object Log : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -59,7 +65,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         (application as App).stationBubble.setAppInForeground(true)
-        StationTracker.sync(this)
+        StationTracker.sync(this, "App opened")
     }
 
     override fun onStop() {
@@ -89,6 +95,12 @@ private fun Root(
     val presets by app.presetRoutes.presets.collectAsStateWithLifecycle()
     val trip by app.tripManager.state.collectAsStateWithLifecycle()
     var screen by remember { mutableStateOf<Screen>(Screen.Routes) }
+    val context = LocalContext.current
+    var setupComplete by remember { mutableStateOf(currentSetupState(context).complete) }
+    LifecycleResumeEffect(Unit) {
+        setupComplete = currentSetupState(context).complete
+        onPauseOrDispose { }
+    }
 
     val request = whereToRequest.value
     LaunchedEffect(request) {
@@ -104,6 +116,7 @@ private fun Root(
             Screen.Routes -> RoutesScreen(
                 presets = presets,
                 trip = trip,
+                setupComplete = setupComplete,
                 themeMode = themeMode,
                 onToggleTheme = { app.themeRepository.set(themeMode.next()) },
                 onWhereTo = { screen = Screen.WhereTo(null) },
@@ -113,7 +126,14 @@ private fun Root(
                     RoutePlanner.plan(preset.fromStationId, preset.toStationId)?.let(app.tripManager::start)
                 },
                 onEndTrip = app.tripManager::stop,
+                onFixSetup = { screen = Screen.Setup },
+                onOpenLog = { screen = Screen.Log },
             )
+            Screen.Setup -> SetupScreen(onFinish = {
+                setupComplete = currentSetupState(context).complete
+                screen = Screen.Routes
+            })
+            Screen.Log -> TripLogScreen(log = app.eventLog, onBack = { screen = Screen.Routes })
             is Screen.EditRoute -> EditRouteScreen(
                 existing = current.preset,
                 onSave = {

@@ -5,41 +5,49 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.util.Log
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.location.Geofence
+import com.google.android.gms.location.GeofenceStatusCodes
 import com.google.android.gms.location.GeofencingRequest
 import com.google.android.gms.location.LocationServices
 import com.sreekar.metrodost.App
+import com.sreekar.metrodost.data.EventLog
+import com.sreekar.metrodost.stations.GeofenceRadius
 import com.sreekar.metrodost.stations.MetroHours
 import com.sreekar.metrodost.stations.MetroStations
 import java.time.Duration
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 object StationTracker {
-    const val RADIUS_METERS = 150f
-    private const val RESPONSIVENESS_MS = 60_000
+    private const val RESPONSIVENESS_MS = 30_000
     private const val ALARM_WINDOW_MS = 5 * 60_000L
-    private const val TAG = "StationTracker"
+    private val TIME = DateTimeFormatter.ofPattern("HH:mm")
 
-    fun sync(context: Context, now: ZonedDateTime = ZonedDateTime.now(MetroHours.ZONE)) {
+    fun sync(context: Context, reason: String, now: ZonedDateTime = ZonedDateTime.now(MetroHours.ZONE)) {
         val app = context.applicationContext
+        val log = (app as? App)?.eventLog
         val nextChange = MetroHours.nextChange(now)
         scheduleNextChange(app, nextChange)
-        if (TrackingPermissions.canTrack(app) && MetroHours.isOpen(now)) {
-            addGeofences(app, Duration.between(now, nextChange).toMillis())
-        } else {
-            removeGeofences(app)
-            (app as? App)?.stationBubble?.hideAll()
+        when {
+            !TrackingPermissions.canTrack(app) -> stop(app, log, "$reason: location permission is off")
+            !MetroHours.isOpen(now) -> stop(app, log, "$reason: metro is closed until ${TIME.format(nextChange)}")
+            else -> addGeofences(app, Duration.between(now, nextChange).toMillis(), "$reason: watching", nextChange, log)
         }
     }
 
+    private fun stop(context: Context, log: EventLog?, why: String) {
+        removeGeofences(context)
+        (context as? App)?.stationBubble?.hideAll()
+        log?.add("WATCH", "Not watching stations ($why)")
+    }
+
     @SuppressLint("MissingPermission")
-    private fun addGeofences(context: Context, durationMs: Long) {
-        if (!TrackingPermissions.canTrack(context)) return
+    private fun addGeofences(context: Context, durationMs: Long, what: String, until: ZonedDateTime, log: EventLog?) {
         val geofences = MetroStations.all.map { station ->
             Geofence.Builder()
                 .setRequestId(station.id)
-                .setCircularRegion(station.latitude, station.longitude, RADIUS_METERS)
+                .setCircularRegion(station.latitude, station.longitude, GeofenceRadius.of(station).toFloat())
                 .setExpirationDuration(durationMs)
                 .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT)
                 .setNotificationResponsiveness(RESPONSIVENESS_MS)
@@ -49,9 +57,25 @@ object StationTracker {
             .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
             .addGeofences(geofences)
             .build()
+        val battery = if (TrackingPermissions.ignoresBatteryOptimizations(context)) "unrestricted" else "LIMITED"
         LocationServices.getGeofencingClient(context)
             .addGeofences(request, geofencePendingIntent(context))
-            .addOnFailureListener { Log.w(TAG, "Could not add station geofences", it) }
+            .addOnSuccessListener {
+                log?.add("WATCH", "$what ${geofences.size} stations until ${TIME.format(until)}. Battery use: $battery.")
+            }
+            .addOnFailureListener { error ->
+                val code = (error as? ApiException)?.statusCode
+                log?.add("ERROR", "Could not watch stations: ${describe(code, error)}")
+            }
+    }
+
+    fun describe(code: Int?, error: Throwable? = null): String = when (code) {
+        GeofenceStatusCodes.GEOFENCE_NOT_AVAILABLE -> "location is off, or Google Location Accuracy is off"
+        GeofenceStatusCodes.GEOFENCE_TOO_MANY_GEOFENCES -> "too many geofences"
+        GeofenceStatusCodes.GEOFENCE_INSUFFICIENT_LOCATION_PERMISSION -> "location permission is not 'Allow all the time'"
+        GeofenceStatusCodes.GEOFENCE_REQUEST_TOO_FREQUENT -> "too many requests, try later"
+        null -> error?.message ?: "unknown error"
+        else -> GeofenceStatusCodes.getStatusCodeString(code)
     }
 
     private fun removeGeofences(context: Context) {

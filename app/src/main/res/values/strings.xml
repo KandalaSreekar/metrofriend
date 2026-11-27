@@ -20,6 +20,17 @@
     <string name="bubble_open_station">Show station</string>
     <string name="bubble_dismiss_target">Drop here to dismiss</string>
     <string name="station_card_label">You are near</string>
+    <string name="setup_battery_title">Allow background use</string>
+    <string name="setup_battery_body">OnePlus, Xiaomi, Samsung and some other phones stop apps in the background to save battery. Allow MetroDost to run without battery limits so that the bubble shows near stations. On some phones, also turn on \"Allow background activity\" in the app\'s battery settings.</string>
+    <string name="routes_log">Log</string>
+    <string name="routes_setup_warning_title">The bubble may not work</string>
+    <string name="routes_setup_warning_body">A permission or setting that the station bubble needs is off.</string>
+    <string name="routes_setup_fix">Fix</string>
+    <string name="log_title">Trip log</string>
+    <string name="log_copy">Copy</string>
+    <string name="log_clear">Clear</string>
+    <string name="log_copied">Trip log copied</string>
+    <string name="log_empty">No events yet. MetroDost writes here when it starts to watch stations, when you come near a station or leave it, and during trips. Entries older than 3 days are deleted.</string>
     <string name="setup_notifications_title">Allow notifications</string>
     <string name="setup_notifications_body">MetroDost shows your trip progress and station alerts as notifications.</string>
     <string name="station_card_question">Going to %1$s?</string>

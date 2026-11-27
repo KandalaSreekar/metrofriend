@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import com.sreekar.metrodost.data.EventLog
 import com.sreekar.metrodost.stations.MetroRoute
 import com.sreekar.metrodost.stations.MetroStation
 import com.sreekar.metrodost.stations.RoutePlanner
@@ -18,7 +19,7 @@ data class TripState(
     val stopsLeft: Int,
 )
 
-class TripManager(context: Context) {
+class TripManager(context: Context, private val log: EventLog) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("trip", Context.MODE_PRIVATE)
     private val _state = MutableStateFlow<TripState?>(null)
@@ -30,6 +31,7 @@ class TripManager(context: Context) {
     val isActive: Boolean get() = progress != null
 
     fun start(route: MetroRoute) {
+        log.add("TRIP", "Trip started: ${route.from.name} to ${route.to.name}, ${route.stops} stops.")
         prefs.edit {
             putString(KEY_FROM, route.from.id)
             putString(KEY_TO, route.to.id)
@@ -41,6 +43,7 @@ class TripManager(context: Context) {
     }
 
     fun stop() {
+        if (progress != null) log.add("TRIP", "Trip ended before the destination.")
         clear()
         appContext.stopService(Intent(appContext, TripService::class.java))
     }

@@ -6,9 +6,13 @@ import android.content.Intent
 
 class TrackingReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            ACTION_METRO_HOURS, Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> StationTracker.sync(context)
+        val reason = when (intent.action) {
+            ACTION_METRO_HOURS -> "Metro hours changed"
+            Intent.ACTION_BOOT_COMPLETED -> "Phone restarted"
+            Intent.ACTION_MY_PACKAGE_REPLACED -> "App updated"
+            else -> return
         }
+        StationTracker.sync(context, reason)
     }
 
     companion object {

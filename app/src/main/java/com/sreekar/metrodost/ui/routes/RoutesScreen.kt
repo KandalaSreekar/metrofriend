@@ -53,6 +53,7 @@ import java.time.format.FormatStyle
 fun RoutesScreen(
     presets: List<PresetRoute>,
     trip: TripState?,
+    setupComplete: Boolean,
     themeMode: ThemeMode,
     onToggleTheme: () -> Unit,
     onWhereTo: () -> Unit,
@@ -60,12 +61,15 @@ fun RoutesScreen(
     onEdit: (PresetRoute) -> Unit,
     onStart: (PresetRoute) -> Unit,
     onEndTrip: () -> Unit,
+    onFixSetup: () -> Unit,
+    onOpenLog: () -> Unit,
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.routes_title)) },
                 actions = {
+                    TextButton(onClick = onOpenLog) { Text(stringResource(R.string.routes_log)) }
                     TextButton(onClick = onToggleTheme) {
                         Text(
                             stringResource(
@@ -93,6 +97,9 @@ fun RoutesScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (!setupComplete) {
+                item { SetupWarningCard(onFixSetup) }
+            }
             if (trip != null) {
                 item { ActiveTripCard(trip, onEndTrip) }
             }
@@ -136,6 +143,20 @@ private fun WhereToField(onClick: () -> Unit) {
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+private fun SetupWarningCard(onFix: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Card(colors = CardDefaults.cardColors(containerColor = colors.errorContainer)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+            Text(stringResource(R.string.routes_setup_warning_title), style = MaterialTheme.typography.titleMedium, color = colors.onErrorContainer)
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.routes_setup_warning_body), style = MaterialTheme.typography.bodyMedium, color = colors.onErrorContainer)
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onFix) { Text(stringResource(R.string.routes_setup_fix)) }
         }
     }
 }

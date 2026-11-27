@@ -13,15 +13,10 @@ data class PresetRoute(
 )
 
 object PresetSuggestion {
-    const val WINDOW_MINUTES = 180
-
     fun suggest(presets: List<PresetRoute>, stationId: String, now: LocalTime): PresetRoute? =
         presets
             .filter { it.fromStationId == stationId }
-            .map { it to minutesApart(it.departure, now) }
-            .filter { it.second <= WINDOW_MINUTES }
-            .minByOrNull { it.second }
-            ?.first
+            .minByOrNull { minutesApart(it.departure, now) }
 
     private fun minutesApart(a: LocalTime, b: LocalTime): Int {
         val diff = abs(a.toSecondOfDay() - b.toSecondOfDay()) / 60
