@@ -1,11 +1,7 @@
 package com.sreekar.metrodost
 
 import android.app.Application
-import com.google.firebase.FirebaseApp
 import com.sreekar.metrodost.bubble.StationBubble
-import com.sreekar.metrodost.data.AuthRepository
-import com.sreekar.metrodost.data.DemoAuthRepository
-import com.sreekar.metrodost.data.FirebaseAuthRepository
 import com.sreekar.metrodost.data.AndroidPlaceSearch
 import com.sreekar.metrodost.data.FusedLocationSource
 import com.sreekar.metrodost.data.LocalPresetRouteRepository
@@ -36,10 +32,6 @@ class App : Application() {
     lateinit var tripAlerter: TripAlerter
         private set
 
-    /** Null only in a release build made without app/google-services.json. */
-    var authRepository: AuthRepository? = null
-        private set
-
     override fun onCreate() {
         super.onCreate()
         themeRepository = ThemeRepository(this)
@@ -50,10 +42,5 @@ class App : Application() {
         tripManager = TripManager(this)
         tripAlerter = TripAlerter(this) { themeRepository.mode.value }
         stationBubble = StationBubble(this, { themeRepository.mode.value }, presetRoutes, tripManager)
-        if (FirebaseApp.getApps(this).isNotEmpty()) {
-            authRepository = FirebaseAuthRepository(this)
-        } else if (BuildConfig.DEBUG) {
-            authRepository = DemoAuthRepository()
-        }
     }
 }

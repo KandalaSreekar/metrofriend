@@ -55,7 +55,6 @@ fun RoutesScreen(
     trip: TripState?,
     themeMode: ThemeMode,
     onToggleTheme: () -> Unit,
-    onSignOut: () -> Unit,
     onWhereTo: () -> Unit,
     onAdd: () -> Unit,
     onEdit: (PresetRoute) -> Unit,
@@ -78,7 +77,6 @@ fun RoutesScreen(
                             ),
                         )
                     }
-                    TextButton(onClick = onSignOut) { Text(stringResource(R.string.sign_out)) }
                 },
             )
         },

@@ -9,17 +9,13 @@ Do these once. After that, every merge to `main` ships to Play internal testing 
 4. **T3 Code**: Settings -> Devices -> turn on **Agents can use devices**. Open a thread in `D:\location-tracker`, then **+ -> Device**.
 5. Open this folder in Android Studio once so it writes `local.properties` (points at the SDK).
 
-## 2. Firebase
-You can skip this section while you design UI. A debug build without `app/google-services.json` runs in **demo mode**: "Sign in with Google" signs in a demo user. A release build without the file shows a "Firebase is not configured" screen.
+## 2. Firebase (not needed now)
+The app has no sign-in and keeps its data on the phone, so it does not use Firebase yet. Skip this section. Do it only when the app starts to use Firestore.
 
 1. Create a project at console.firebase.google.com.
 2. Add an Android app with package `com.sreekar.metrodost`. Add a second one for `com.sreekar.metrodost.debug` (debug builds).
-3. Add your **SHA-1** fingerprints to each app:
-   - Debug: `cd D:\location-tracker` then `gradlew signingReport`
-   - Release: after enabling Play App Signing, copy the **app signing key** SHA-1 from Play Console -> Test and release -> App integrity.
-4. Authentication -> Sign-in method -> enable **Google**.
-5. Firestore -> create database (region `asia-south1`, Mumbai), then paste `firestore.rules` into the Rules tab and publish.
-6. Download `google-services.json` (after step 3-4, so it contains the web client ID) into `app/`.
+3. Firestore -> create database (region `asia-south1`, Mumbai), then paste `firestore.rules` into the Rules tab and publish.
+4. Download `google-services.json` into `app/`.
 
 ## 3. GitHub
 1. Create a private repo and push this folder.

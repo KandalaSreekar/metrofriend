@@ -4,8 +4,7 @@ plugins {
 }
 
 // Firebase config is a secret: it lives in app/google-services.json locally
-// and in the GOOGLE_SERVICES_JSON secret on CI. Without it the app still builds:
-// debug builds run in demo mode, release builds show a "Firebase not configured" screen.
+// and in the GOOGLE_SERVICES_JSON secret on CI. The app does not need it yet.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
@@ -56,7 +55,6 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 }
 
@@ -73,13 +71,9 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services)
-    implementation(libs.googleid)
     implementation(libs.play.services.location)
 
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.kotlinx.coroutines.play.services)
 

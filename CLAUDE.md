@@ -4,7 +4,7 @@ Android app (Kotlin, Jetpack Compose, Material 3). POC for MetroDost, an app tha
 
 ## Stack
 - UI: Jetpack Compose + Material 3. Light/dark/system theme via `ThemeRepository`.
-- Auth: Credential Manager "Sign in with Google" -> Firebase Auth (`data/AuthRepository.kt`).
+- Auth: none. The app has no sign-in.
 - Data: preset routes are stored on the phone (`LocalPresetRouteRepository`). Firestore and `firestore.rules` are set up but not used yet.
 - DI: manual, in `App.kt`. No Hilt unless asked.
 - Versions: `gradle/libs.versions.toml` only. Never hardcode versions in build files.

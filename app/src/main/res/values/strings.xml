@@ -1,9 +1,5 @@
 <resources>
     <string name="app_name">MetroDost</string>
-    <string name="sign_in_headline">Your metro dost.</string>
-    <string name="sign_in_body">Find your way around the Hyderabad Metro.</string>
-    <string name="sign_in_google">Continue with Google</string>
-    <string name="sign_in_busy">Signing in…</string>
     <string name="setup_title">Set up MetroDost</string>
     <string name="setup_body">When you are near a Hyderabad Metro station, MetroDost shows a bubble on your screen. Do these steps to turn it on.</string>
     <string name="setup_location_title">Allow location</string>
@@ -33,7 +29,6 @@
     <string name="back">Back</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
-    <string name="sign_out">Sign out</string>
     <string name="theme_auto">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
