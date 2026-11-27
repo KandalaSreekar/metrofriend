@@ -3,9 +3,8 @@ package com.sreekar.metrodost.bubble
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.os.Build
-import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.os.Build
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.MotionEvent
@@ -14,19 +13,28 @@ import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
-import androidx.compose.ui.platform.ComposeView
-import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.sreekar.metrodost.MainActivity
 import com.sreekar.metrodost.R
+import com.sreekar.metrodost.data.PresetRoute
+import com.sreekar.metrodost.data.PresetRouteRepository
+import com.sreekar.metrodost.data.PresetSuggestion
 import com.sreekar.metrodost.data.ThemeMode
+import com.sreekar.metrodost.stations.MetroHours
 import com.sreekar.metrodost.stations.MetroStation
+import com.sreekar.metrodost.stations.RoutePlanner
 import com.sreekar.metrodost.tracking.TrackingPermissions
 import com.sreekar.metrodost.ui.station.StationCardOverlay
+import com.sreekar.metrodost.trip.TripManager
 import com.sreekar.metrodost.ui.theme.AppTheme
+import java.time.LocalTime
 import kotlin.math.hypot
 
-class StationBubble(context: Context, private val themeMode: () -> ThemeMode) {
+class StationBubble(
+    context: Context,
+    private val themeMode: () -> ThemeMode,
+    private val presets: PresetRouteRepository,
+    private val tripManager: TripManager,
+) {
     private val appContext = context.applicationContext
     private val windowManager = appContext.getSystemService(WindowManager::class.java)
     private val density = appContext.resources.displayMetrics.density
@@ -39,17 +47,17 @@ class StationBubble(context: Context, private val themeMode: () -> ThemeMode) {
     private val dismissed = mutableSetOf<String>()
 
     private var station: MetroStation? = null
+    private var appInForeground = false
     private var bubble: View? = null
     private var target: FrameLayout? = null
     private var targetCircle: View? = null
-    private var card: ComposeView? = null
-    private var cardOwner: OverlayLifecycleOwner? = null
+    private val card = ComposeOverlay(appContext)
     private val bubbleParams = overlayParams(bubbleSize, bubbleSize)
 
     fun show(station: MetroStation) {
-        if (station.id in dismissed || !TrackingPermissions.canDrawOverlays(appContext)) return
+        if (station.id in dismissed || tripManager.isActive || !TrackingPermissions.canDrawOverlays(appContext)) return
         this.station = station
-        if (card != null) {
+        if (card.isShowing) {
             closeCard()
             openCard()
         } else {
@@ -65,6 +73,16 @@ class StationBubble(context: Context, private val themeMode: () -> ThemeMode) {
     fun hideAll() {
         dismissed.clear()
         removeAll()
+    }
+
+    fun setAppInForeground(foreground: Boolean) {
+        appInForeground = foreground
+        if (!card.isShowing) bubble?.visibility = if (foreground) View.GONE else View.VISIBLE
+    }
+
+    fun dismissUntilLeave(stationId: String) {
+        dismissed += stationId
+        if (station?.id == stationId) removeAll()
     }
 
     private fun dismiss() {
@@ -89,6 +107,7 @@ class StationBubble(context: Context, private val themeMode: () -> ThemeMode) {
         bubbleParams.x = screen.width() - bubbleSize - edgeMargin
         bubbleParams.y = (screen.height() * 0.55f).toInt()
         val view = createBubbleView()
+        if (appInForeground) view.visibility = View.GONE
         windowManager.addView(view, bubbleParams)
         bubble = view
     }
@@ -238,58 +257,44 @@ class StationBubble(context: Context, private val themeMode: () -> ThemeMode) {
 
     private fun openCard() {
         val current = station ?: return
-        if (card != null) return
+        if (card.isShowing) return
         bubble?.visibility = View.GONE
-        val owner = OverlayLifecycleOwner()
-        val view = ComposeView(appContext).apply {
-            setViewTreeLifecycleOwner(owner)
-            setViewTreeSavedStateRegistryOwner(owner)
-            setContent {
-                AppTheme(themeMode()) {
-                    StationCardOverlay(
-                        station = current,
-                        onOpenApp = { openApp(current) },
-                        onDismiss = ::dismiss,
-                        onClose = ::closeCard,
-                    )
-                }
+        val suggestion = PresetSuggestion.suggest(presets.presets.value, current.id, LocalTime.now(MetroHours.ZONE))
+        val suggestedRoute = suggestion?.let { RoutePlanner.plan(it.fromStationId, it.toStationId) }
+        card.show {
+            AppTheme(themeMode()) {
+                StationCardOverlay(
+                    station = current,
+                    suggestion = suggestion,
+                    suggestedRoute = suggestedRoute,
+                    onStartSuggestion = { suggestion?.let(::startPreset) },
+                    onSomewhereElse = { openWhereTo(current) },
+                    onNotTakingMetro = ::dismiss,
+                    onClose = ::closeCard,
+                )
             }
         }
-        val params = overlayParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
-        windowManager.addView(view, params)
-        card = view
-        cardOwner = owner
     }
 
     private fun closeCard() {
-        card?.let(windowManager::removeView)
-        cardOwner?.destroy()
-        card = null
-        cardOwner = null
-        bubble?.visibility = View.VISIBLE
+        card.hide()
+        bubble?.visibility = if (appInForeground) View.GONE else View.VISIBLE
     }
 
-    private fun openApp(station: MetroStation) {
+    private fun startPreset(preset: PresetRoute) {
+        val route = RoutePlanner.plan(preset.fromStationId, preset.toStationId) ?: return
+        dismiss()
+        tripManager.start(route)
+    }
+
+    private fun openWhereTo(station: MetroStation) {
         closeCard()
         appContext.startActivity(
             Intent(appContext, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .setAction(MainActivity.ACTION_WHERE_TO)
                 .putExtra(MainActivity.EXTRA_STATION_ID, station.id),
         )
-    }
-
-    private fun overlayParams(width: Int, height: Int) = WindowManager.LayoutParams(
-        width,
-        height,
-        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-        PixelFormat.TRANSLUCENT,
-    ).apply {
-        gravity = Gravity.TOP or Gravity.START
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            fitInsetsTypes = 0
-            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-        }
     }
 
     private fun dp(value: Int): Int = (value * density).toInt()

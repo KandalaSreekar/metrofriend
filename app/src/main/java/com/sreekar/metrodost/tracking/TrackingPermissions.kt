@@ -21,6 +21,9 @@ object TrackingPermissions {
 
     fun canDrawOverlays(context: Context): Boolean = Settings.canDrawOverlays(context)
 
+    fun hasNotifications(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || granted(context, Manifest.permission.POST_NOTIFICATIONS)
+
     fun canTrack(context: Context): Boolean = hasLocation(context) && hasBackgroundLocation(context)
 
     fun overlaySettingsIntent(context: Context): Intent =

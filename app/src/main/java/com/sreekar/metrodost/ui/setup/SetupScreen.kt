@@ -51,9 +51,10 @@ data class SetupState(
     val location: Boolean,
     val backgroundLocation: Boolean,
     val overlay: Boolean,
+    val notifications: Boolean,
     val locationDenied: Boolean,
 ) {
-    val complete: Boolean get() = location && backgroundLocation && overlay
+    val complete: Boolean get() = location && backgroundLocation && overlay && notifications
 }
 
 @Composable
@@ -63,6 +64,7 @@ fun SetupScreen(onFinish: () -> Unit) {
         location = TrackingPermissions.hasLocation(context),
         backgroundLocation = TrackingPermissions.hasBackgroundLocation(context),
         overlay = TrackingPermissions.canDrawOverlays(context),
+        notifications = TrackingPermissions.hasNotifications(context),
         locationDenied = denied,
     )
     var state by remember { mutableStateOf(read()) }
@@ -81,6 +83,10 @@ fun SetupScreen(onFinish: () -> Unit) {
         state = read(state.locationDenied)
         StationTracker.sync(context)
     }
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) context.startActivity(TrackingPermissions.appSettingsIntent(context))
+        state = read(state.locationDenied)
+    }
 
     SetupContent(
         state = state,
@@ -95,6 +101,11 @@ fun SetupScreen(onFinish: () -> Unit) {
         },
         onAllowBackground = { showDisclosure = true },
         onAllowOverlay = { context.startActivity(TrackingPermissions.overlaySettingsIntent(context)) },
+        onAllowNotifications = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
         onFinish = onFinish,
     )
 
@@ -117,6 +128,7 @@ fun SetupContent(
     onAllowLocation: () -> Unit,
     onAllowBackground: () -> Unit,
     onAllowOverlay: () -> Unit,
+    onAllowNotifications: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -168,6 +180,16 @@ fun SetupContent(
                 enabled = true,
                 actionLabel = stringResource(R.string.setup_allow),
                 onAction = onAllowOverlay,
+            )
+            Spacer(Modifier.height(12.dp))
+            SetupStep(
+                number = 4,
+                title = stringResource(R.string.setup_notifications_title),
+                body = stringResource(R.string.setup_notifications_body),
+                done = state.notifications,
+                enabled = true,
+                actionLabel = stringResource(R.string.setup_allow),
+                onAction = onAllowNotifications,
             )
             Spacer(Modifier.height(16.dp))
             Text(
@@ -242,10 +264,17 @@ private fun BackgroundLocationDisclosure(onAgree: () -> Unit, onDecline: () -> U
 private fun SetupContentPreview() {
     MaterialTheme {
         SetupContent(
-            state = SetupState(location = true, backgroundLocation = false, overlay = false, locationDenied = false),
+            state = SetupState(
+                location = true,
+                backgroundLocation = false,
+                overlay = false,
+                notifications = false,
+                locationDenied = false,
+            ),
             onAllowLocation = {},
             onAllowBackground = {},
             onAllowOverlay = {},
+            onAllowNotifications = {},
             onFinish = {},
         )
     }

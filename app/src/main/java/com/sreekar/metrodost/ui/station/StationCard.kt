@@ -14,14 +14,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,15 +33,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrodost.R
-import com.sreekar.metrodost.stations.MetroLine
+import com.sreekar.metrodost.data.PresetRoute
+import com.sreekar.metrodost.stations.MetroRoute
 import com.sreekar.metrodost.stations.MetroStation
 import com.sreekar.metrodost.stations.MetroStations
+import com.sreekar.metrodost.stations.RoutePlanner
+import java.time.LocalTime
 
 @Composable
 fun StationCardOverlay(
     station: MetroStation,
-    onOpenApp: () -> Unit,
-    onDismiss: () -> Unit,
+    suggestion: PresetRoute?,
+    suggestedRoute: MetroRoute?,
+    onStartSuggestion: () -> Unit,
+    onSomewhereElse: () -> Unit,
+    onNotTakingMetro: () -> Unit,
     onClose: () -> Unit,
 ) {
     Box(
@@ -54,8 +58,11 @@ fun StationCardOverlay(
     ) {
         StationCard(
             station = station,
-            onOpenApp = onOpenApp,
-            onDismiss = onDismiss,
+            suggestion = suggestion,
+            suggestedRoute = suggestedRoute,
+            onStartSuggestion = onStartSuggestion,
+            onSomewhereElse = onSomewhereElse,
+            onNotTakingMetro = onNotTakingMetro,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -68,8 +75,11 @@ fun StationCardOverlay(
 @Composable
 fun StationCard(
     station: MetroStation,
-    onOpenApp: () -> Unit,
-    onDismiss: () -> Unit,
+    suggestion: PresetRoute?,
+    suggestedRoute: MetroRoute?,
+    onStartSuggestion: () -> Unit,
+    onSomewhereElse: () -> Unit,
+    onNotTakingMetro: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -79,45 +89,43 @@ fun StationCard(
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(24.dp)) {
-            Text(
-                stringResource(R.string.station_card_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.primary,
-            )
+            Text(stringResource(R.string.station_card_label), style = MaterialTheme.typography.labelLarge, color = colors.primary)
             Spacer(Modifier.height(4.dp))
             Text(station.name, style = MaterialTheme.typography.headlineSmall, color = colors.onSurface)
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 station.lines.forEach { LineChip(it) }
             }
-            Spacer(Modifier.height(24.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.station_card_dismiss)) }
-                Spacer(Modifier.width(8.dp))
-                Button(onClick = onOpenApp) { Text(stringResource(R.string.station_card_open)) }
+            Spacer(Modifier.height(20.dp))
+            if (suggestion != null && suggestedRoute != null) {
+                Surface(shape = RoundedCornerShape(20.dp), color = colors.primaryContainer) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(
+                            stringResource(R.string.station_card_question, suggestion.name),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.onPrimaryContainer,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            stringResource(R.string.route_from_to, suggestedRoute.from.name, suggestedRoute.to.name) +
+                                " · " + routeSummary(suggestedRoute),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onPrimaryContainer,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Button(onClick = onStartSuggestion, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.station_card_yes))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
             }
-        }
-    }
-}
-
-@Composable
-private fun LineChip(line: MetroLine) {
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(10.dp).background(Color(line.color), CircleShape))
-            Spacer(Modifier.width(8.dp))
-            Text(
-                line.displayName,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
+            OutlinedButton(onClick = onSomewhereElse, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.station_card_somewhere_else))
+            }
+            TextButton(onClick = onNotTakingMetro, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.station_card_not_taking))
+            }
         }
     }
 }
@@ -126,6 +134,13 @@ private fun LineChip(line: MetroLine) {
 @Composable
 private fun StationCardPreview() {
     MaterialTheme {
-        StationCard(station = MetroStations.byId("ameerpet")!!, onOpenApp = {}, onDismiss = {})
+        StationCard(
+            station = MetroStations.require("miyapur"),
+            suggestion = PresetRoute("1", "Work", "miyapur", "hitec-city", LocalTime.of(9, 0)),
+            suggestedRoute = RoutePlanner.plan("miyapur", "hitec-city"),
+            onStartSuggestion = {},
+            onSomewhereElse = {},
+            onNotTakingMetro = {},
+        )
     }
 }

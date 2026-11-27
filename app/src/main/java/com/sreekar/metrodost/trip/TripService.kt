@@ -1,0 +1,175 @@
+package com.sreekar.metrodost.trip
+
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.os.Looper
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.sreekar.metrodost.App
+import com.sreekar.metrodost.MainActivity
+import com.sreekar.metrodost.R
+import com.sreekar.metrodost.tracking.TrackingPermissions
+
+class TripService : Service() {
+    private val app: App get() = application as App
+    private val locationClient by lazy { LocationServices.getFusedLocationProviderClient(this) }
+    private var tracking = false
+
+    private val callback = object : LocationCallback() {
+        override fun onLocationResult(result: LocationResult) {
+            val trip = app.tripManager.progress ?: return
+            result.locations.forEach { dispatch(trip.onLocation(it.latitude, it.longitude)) }
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        createChannels()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_END) {
+            app.tripManager.stop()
+            return START_NOT_STICKY
+        }
+        val manager = app.tripManager
+        if (!manager.restore() || !TrackingPermissions.hasLocation(this)) {
+            manager.stop()
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            progressNotification(),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0,
+        )
+        if (!tracking) {
+            tracking = true
+            app.stationBubble.hideAll()
+            manager.progress?.let { trip ->
+                app.tripAlerter.prepare(trip.alerts.map { it.message })
+                dispatch(trip.start())
+            }
+            requestUpdates()
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        locationClient.removeLocationUpdates(callback)
+        tracking = false
+        super.onDestroy()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun requestUpdates() {
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, UPDATE_INTERVAL_MS)
+            .setMinUpdateIntervalMillis(MIN_UPDATE_INTERVAL_MS)
+            .build()
+        locationClient.requestLocationUpdates(request, callback, Looper.getMainLooper())
+    }
+
+    private fun dispatch(events: List<TripEvent>) {
+        if (events.isEmpty()) return
+        app.tripManager.apply(events)
+        val notifications = getSystemService(NotificationManager::class.java)
+        events.forEach { event ->
+            when (event) {
+                is TripEvent.Alert -> {
+                    app.tripAlerter.alert(event.alert)
+                    notifications.notify(ALERT_NOTIFICATION_ID, alertNotification(event.alert.title, event.alert.detail))
+                }
+                is TripEvent.Arrived -> {
+                    app.stationBubble.dismissUntilLeave(event.destination.id)
+                    notifications.notify(
+                        ALERT_NOTIFICATION_ID,
+                        alertNotification(getString(R.string.trip_arrived_title, event.destination.name), getString(R.string.trip_arrived_body)),
+                    )
+                    stopSelf()
+                }
+                is TripEvent.Progress -> notifications.notify(NOTIFICATION_ID, progressNotification())
+            }
+        }
+    }
+
+    private fun progressNotification(): Notification {
+        val state = app.tripManager.state.value
+        val title = state?.let { getString(R.string.trip_notification_title, it.route.to.name) } ?: getString(R.string.trip_notification_starting)
+        val text = state?.let {
+            val next = it.next?.name ?: it.route.to.name
+            resources.getQuantityString(R.plurals.trip_notification_text, it.stopsLeft, next, it.stopsLeft)
+        }
+        return NotificationCompat.Builder(this, CHANNEL_PROGRESS)
+            .setSmallIcon(R.drawable.ic_metro)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
+            .setContentIntent(openAppIntent())
+            .addAction(0, getString(R.string.trip_end), endIntent())
+            .build()
+    }
+
+    private fun alertNotification(title: String, text: String): Notification =
+        NotificationCompat.Builder(this, CHANNEL_ALERTS)
+            .setSmallIcon(R.drawable.ic_metro)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
+            .setAutoCancel(true)
+            .setContentIntent(openAppIntent())
+            .build()
+
+    private fun openAppIntent(): PendingIntent = PendingIntent.getActivity(
+        this,
+        0,
+        Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    private fun endIntent(): PendingIntent = PendingIntent.getService(
+        this,
+        1,
+        Intent(this, TripService::class.java).setAction(ACTION_END),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    private fun createChannels() {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_PROGRESS, getString(R.string.channel_trip_progress), NotificationManager.IMPORTANCE_LOW),
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ALERTS, getString(R.string.channel_trip_alerts), NotificationManager.IMPORTANCE_HIGH)
+                .apply { setSound(null, null) },
+        )
+    }
+
+    companion object {
+        const val ACTION_END = "com.sreekar.metrodost.action.END_TRIP"
+        private const val CHANNEL_PROGRESS = "trip_progress"
+        private const val CHANNEL_ALERTS = "trip_alerts"
+        private const val NOTIFICATION_ID = 10
+        private const val ALERT_NOTIFICATION_ID = 11
+        private const val UPDATE_INTERVAL_MS = 5_000L
+        private const val MIN_UPDATE_INTERVAL_MS = 2_000L
+    }
+}

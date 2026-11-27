@@ -63,7 +63,29 @@ object MetroStations {
         MetroStation("sultan-bazar", "Sultan Bazar", listOf(MetroLine.GREEN), 17.384426, 78.484052),
     )
 
+    val lineOrder: Map<MetroLine, List<String>> = mapOf(
+        MetroLine.RED to listOf(
+            "miyapur", "jntu-college", "kphb-colony", "kukatpally", "balanagar", "moosapet", "bharat-nagar",
+            "erragadda", "esi-hospital", "s-r-nagar", "ameerpet", "panjagutta", "irrum-manzil", "khairatabad",
+            "lakdi-ka-pul", "assembly", "nampally", "gandhi-bhavan", "osmania-medical-college", "mg-bus-station",
+            "malakpet", "new-market", "musarambagh", "dilsukh-nagar", "chaitanyapuri", "victoria-memorial",
+            "l-b-nagar",
+        ),
+        MetroLine.BLUE to listOf(
+            "nagole", "uppal", "stadium", "ngri", "habsiguda", "tarnaka", "mettuguda", "secunderabad-east",
+            "parade-grounds", "paradise", "rasoolpura", "prakash-nagar", "begumpet", "ameerpet", "madhura-nagar",
+            "yusufguda", "road-no-5-jubilee-hills", "jubilee-hills-checkpost", "peddamma-gudi", "madhapur",
+            "durgam-cheruvu", "hitec-city", "raidurg",
+        ),
+        MetroLine.GREEN to listOf(
+            "jbs", "parade-grounds", "secunderabad-west", "gandhi-hospital", "musheerabad", "rtc-cross-roads",
+            "chikkadpally", "narayanaguda", "sultan-bazar", "mg-bus-station",
+        ),
+    )
+
     private val byId = all.associateBy { it.id }
 
     fun byId(id: String): MetroStation? = byId[id]
+
+    fun require(id: String): MetroStation = byId[id] ?: error("Unknown station $id")
 }
