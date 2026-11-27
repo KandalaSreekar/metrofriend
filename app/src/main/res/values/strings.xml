@@ -4,4 +4,24 @@
     <string name="sign_in_body">Find your way around the Hyderabad Metro.</string>
     <string name="sign_in_google">Continue with Google</string>
     <string name="sign_in_busy">Signing in…</string>
+    <string name="dictation_service_label">MetroDost dictation bubble</string>
+    <string name="dictation_service_description">Shows a microphone bubble above the keyboard when you tap a text box in any app. Tap the bubble, speak, and MetroDost types your words into that text box. MetroDost checks only the text box you are typing in. It does not show the bubble on password fields, and it does not store or send your screen content.</string>
+    <string name="bubble_start_dictation">Start dictation</string>
+    <string name="bubble_stop_dictation">Stop dictation</string>
+    <string name="setup_title">Set up MetroDost</string>
+    <string name="setup_body">MetroDost lets you type with your voice in any app. Do these two steps to turn it on.</string>
+    <string name="setup_mic_title">Allow the microphone</string>
+    <string name="setup_mic_body">MetroDost records your voice only while the bubble is red.</string>
+    <string name="setup_mic_action">Allow</string>
+    <string name="setup_mic_settings">Open settings</string>
+    <string name="setup_bubble_title">Turn on the dictation bubble</string>
+    <string name="setup_bubble_body">In Accessibility settings, find MetroDost dictation bubble and turn it on.</string>
+    <string name="setup_bubble_action">Turn on</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_continue">Continue</string>
+    <string name="setup_later">Set up later</string>
+    <string name="disclosure_title">MetroDost uses the Accessibility API</string>
+    <string name="disclosure_body">To show the dictation bubble, MetroDost uses the Android Accessibility API.\n\n• MetroDost checks which text box you tap in any app, and if a keyboard is open.\n• When you dictate, MetroDost reads the text in that text box only to add your words in the correct position.\n• Your voice goes to your phone\'s speech recognition service, which changes it into text.\n• MetroDost does not show the bubble on password fields.\n• MetroDost does not store, share, or send your screen content.\n\nYou can turn this off at any time in Accessibility settings.</string>
+    <string name="disclosure_agree">Agree and open settings</string>
+    <string name="disclosure_decline">No, thanks</string>
 </resources>

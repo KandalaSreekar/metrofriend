@@ -17,9 +17,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sreekar.metrodost.data.AuthRepository
 import com.sreekar.metrodost.data.ItemRepository
+import com.sreekar.metrodost.data.SetupRepository
 import com.sreekar.metrodost.data.ThemeMode
 import com.sreekar.metrodost.ui.auth.SignInScreen
 import com.sreekar.metrodost.ui.items.ItemsScreen
+import com.sreekar.metrodost.ui.setup.SetupScreen
 import com.sreekar.metrodost.ui.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
@@ -40,6 +42,7 @@ class MainActivity : ComponentActivity() {
                         Root(
                             auth = auth,
                             items = items,
+                            setup = app.setupRepository,
                             themeMode = themeMode,
                             onToggleTheme = { app.themeRepository.set(themeMode.next()) },
                         )
@@ -54,13 +57,17 @@ class MainActivity : ComponentActivity() {
 private fun Root(
     auth: AuthRepository,
     items: ItemRepository,
+    setup: SetupRepository,
     themeMode: ThemeMode,
     onToggleTheme: () -> Unit,
 ) {
     val user by auth.observeUser().collectAsStateWithLifecycle(initialValue = null)
+    val setupDone by setup.done.collectAsStateWithLifecycle()
     val current = user
     if (current == null) {
         SignInScreen(auth)
+    } else if (!setupDone) {
+        SetupScreen(onFinish = setup::markDone)
     } else {
         ItemsScreen(
             user = current,

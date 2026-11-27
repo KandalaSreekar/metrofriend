@@ -8,11 +8,14 @@ import com.sreekar.metrodost.data.FirebaseAuthRepository
 import com.sreekar.metrodost.data.FirestoreItemRepository
 import com.sreekar.metrodost.data.InMemoryItemRepository
 import com.sreekar.metrodost.data.ItemRepository
+import com.sreekar.metrodost.data.SetupRepository
 import com.sreekar.metrodost.data.ThemeRepository
 
 /** Manual dependency container. Swap implementations here (e.g. Firestore -> Neon) without touching the UI. */
 class App : Application() {
     lateinit var themeRepository: ThemeRepository
+        private set
+    lateinit var setupRepository: SetupRepository
         private set
 
     /** Null only in a release build made without app/google-services.json. */
@@ -24,6 +27,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         themeRepository = ThemeRepository(this)
+        setupRepository = SetupRepository(this)
         if (FirebaseApp.getApps(this).isNotEmpty()) {
             val auth = FirebaseAuthRepository(this)
             authRepository = auth
