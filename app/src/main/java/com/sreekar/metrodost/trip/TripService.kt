@@ -22,6 +22,7 @@ import com.sreekar.metrodost.App
 import com.sreekar.metrodost.MainActivity
 import com.sreekar.metrodost.R
 import com.sreekar.metrodost.tracking.TrackingPermissions
+import kotlin.math.roundToInt
 
 class TripService : Service() {
     private val app: App get() = application as App
@@ -31,7 +32,7 @@ class TripService : Service() {
     private val callback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             val trip = app.tripManager.progress ?: return
-            result.locations.forEach { dispatch(trip.onLocation(it.latitude, it.longitude)) }
+            result.locations.forEach { dispatch(trip.onLocation(it.latitude, it.longitude), it.accuracy) }
         }
     }
 
@@ -85,8 +86,10 @@ class TripService : Service() {
         locationClient.requestLocationUpdates(request, callback, Looper.getMainLooper())
     }
 
-    private fun dispatch(events: List<TripEvent>) {
+    private fun dispatch(events: List<TripEvent>, accuracy: Float? = null) {
         if (events.isEmpty()) return
+        val gps = accuracy?.let { ", GPS accuracy ${it.roundToInt()} m" }.orEmpty()
+        val stops = app.tripManager.progress?.path?.lastIndex
         app.tripManager.apply(events)
         val notifications = getSystemService(NotificationManager::class.java)
         events.forEach { event ->
@@ -97,6 +100,7 @@ class TripService : Service() {
                     notifications.notify(ALERT_NOTIFICATION_ID, alertNotification(event.alert.title, event.alert.detail))
                 }
                 is TripEvent.Arrived -> {
+                    app.eventLog.add("STATION", "At ${event.destination.name}, stop $stops of $stops${missedText(event.missed)}$gps.")
                     app.eventLog.add("TRIP", "Arrived at ${event.destination.name}. Trip ended.")
                     app.stationBubble.dismissUntilLeave(event.destination.id)
                     notifications.notify(
@@ -105,9 +109,18 @@ class TripService : Service() {
                     )
                     stopSelf()
                 }
-                is TripEvent.Progress -> notifications.notify(NOTIFICATION_ID, progressNotification())
+                is TripEvent.Progress -> {
+                    app.eventLog.add("STATION", "At ${event.current.name}, stop ${event.index} of $stops${missedText(event.missed)}$gps.")
+                    notifications.notify(NOTIFICATION_ID, progressNotification())
+                }
             }
         }
+    }
+
+    private fun missedText(missed: Int): String = when {
+        missed <= 0 -> ""
+        missed == 1 -> ", 1 station before it had no GPS fix"
+        else -> ", $missed stations before it had no GPS fix"
     }
 
     private fun progressNotification(): Notification {

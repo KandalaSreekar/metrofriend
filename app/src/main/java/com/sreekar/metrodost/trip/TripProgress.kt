@@ -9,9 +9,15 @@ data class TripAlert(val alertAtIndex: Int, val station: MetroStation, val detai
 }
 
 sealed interface TripEvent {
-    data class Progress(val current: MetroStation, val next: MetroStation?, val stopsLeft: Int) : TripEvent
+    data class Progress(
+        val current: MetroStation,
+        val next: MetroStation?,
+        val stopsLeft: Int,
+        val index: Int,
+        val missed: Int,
+    ) : TripEvent
     data class Alert(val alert: TripAlert) : TripEvent
-    data class Arrived(val destination: MetroStation) : TripEvent
+    data class Arrived(val destination: MetroStation, val missed: Int) : TripEvent
 }
 
 class TripProgress(val route: MetroRoute, private val matchRadiusMeters: Double = MATCH_RADIUS_METERS) {
@@ -39,6 +45,7 @@ class TripProgress(val route: MetroRoute, private val matchRadiusMeters: Double 
 
     private fun advanceTo(index: Int, force: Boolean = false): List<TripEvent> {
         if (index <= reachedIndex && !force) return emptyList()
+        val missed = if (force) 0 else index - reachedIndex - 1
         reachedIndex = index
         val events = mutableListOf<TripEvent>()
         alerts.forEachIndexed { i, alert ->
@@ -50,9 +57,9 @@ class TripProgress(val route: MetroRoute, private val matchRadiusMeters: Double 
         }
         if (reachedIndex == path.lastIndex) {
             arrived = true
-            events += TripEvent.Arrived(path.last())
+            events += TripEvent.Arrived(path.last(), missed)
         } else {
-            events += TripEvent.Progress(path[reachedIndex], path[reachedIndex + 1], path.lastIndex - reachedIndex)
+            events += TripEvent.Progress(path[reachedIndex], path[reachedIndex + 1], path.lastIndex - reachedIndex, reachedIndex, missed)
         }
         return events
     }
