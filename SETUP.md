@@ -9,37 +9,39 @@ Do these once. After that, every merge to `main` ships to Play internal testing 
 4. **T3 Code**: Settings -> Devices -> turn on **Agents can use devices**. Open a thread in `D:\location-tracker`, then **+ -> Device**.
 5. Open this folder in Android Studio once so it writes `local.properties` (points at the SDK).
 
-## 2. Firebase (not needed now)
-The app has no sign-in and keeps its data on the phone, so it does not use Firebase yet. Skip this section. Do it only when the app starts to use Firestore.
-
-1. Create a project at console.firebase.google.com.
-2. Add an Android app with package `com.sreekar.metrodost`. Add a second one for `com.sreekar.metrodost.debug` (debug builds).
-3. Firestore -> create database (region `asia-south1`, Mumbai), then paste `firestore.rules` into the Rules tab and publish.
-4. Download `google-services.json` into `app/`.
-
-## 3. GitHub
+## 2. GitHub
 1. Create a private repo and push this folder.
 2. Settings -> Environments -> create `play`.
 3. Add these repository secrets:
 
 | Secret | Value |
 |---|---|
-| `GOOGLE_SERVICES_JSON` | full contents of `app/google-services.json` |
 | `UPLOAD_KEYSTORE_BASE64` | base64 of your upload keystore (below) |
 | `UPLOAD_KEYSTORE_PASSWORD` | keystore password |
 | `UPLOAD_KEY_ALIAS` | `upload` |
 | `UPLOAD_KEY_PASSWORD` | key password |
 | `PLAY_SERVICE_ACCOUNT_JSON` | full contents of the Play service-account key |
 
-Create the upload keystore (keep a backup outside the repo, e.g. a password manager):
+The keystore is `D:\keys\metrodost-upload.jks` (alias `upload`). Its password is in `D:\keys\metrodost-upload.properties`. Keep a backup of both files outside this PC, for example in a password manager. Without them you cannot release updates that install over earlier versions.
+
+Copy the keystore as base64 for the `UPLOAD_KEYSTORE_BASE64` secret:
 ```
-keytool -genkeypair -v -keystore D:\keys\upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("D:\keys\upload.jks")) | Set-Clipboard
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("D:\keys\metrodost-upload.jks")) | Set-Clipboard
 ```
 
-## 4. Google Play Console
+## Signed APK to share
+Build a release APK signed with the keystore (PowerShell, from `D:\location-tracker`):
+```
+$p = ConvertFrom-StringData (Get-Content -Raw D:\keys\metrodost-upload.properties)
+$env:UPLOAD_KEYSTORE_PATH = $p.storeFile; $env:UPLOAD_KEY_ALIAS = $p.keyAlias
+$env:UPLOAD_KEYSTORE_PASSWORD = $p.storePassword; $env:UPLOAD_KEY_PASSWORD = $p.keyPassword
+.\gradlew assembleRelease -PversionCode=2
+```
+The APK is `app\build\outputs\apk\release\app-release.apk`. Increase `versionCode` for each APK that you share, so it installs over the earlier one.
+
+## 3. Google Play Console
 1. Developer account ($25 one-time) + identity verification.
-2. Create the app. Opt in to **Play App Signing**.
+2. Create the app. Opt in to **Play App Signing**. If people already use an APK that you shared, choose to use your own app signing key (`D:\keys\metrodost-upload.jks`) instead of a key that Google makes. Otherwise the Play version cannot update the shared APK, and those people must uninstall it first.
 3. **First upload by hand**: build locally with the upload key (`Build -> Generate Signed App Bundle`) and upload it to **Internal testing**. The API can't create the app's first release.
 4. Google Cloud -> create a service account -> JSON key. In Play Console -> Users and permissions, invite its email with release permissions for this app.
 5. Fill in: privacy policy URL, Data safety, content rating, target audience, store listing.

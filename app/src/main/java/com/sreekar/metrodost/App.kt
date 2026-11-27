@@ -13,7 +13,7 @@ import com.sreekar.metrodost.data.ThemeRepository
 import com.sreekar.metrodost.trip.TripAlerter
 import com.sreekar.metrodost.trip.TripManager
 
-/** Manual dependency container. Swap implementations here (e.g. Firestore -> Neon) without touching the UI. */
+/** Manual dependency container. Swap implementations here (e.g. local storage -> a backend) without touching the UI. */
 class App : Application() {
     lateinit var themeRepository: ThemeRepository
         private set

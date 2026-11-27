@@ -3,12 +3,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Firebase config is a secret: it lives in app/google-services.json locally
-// and in the GOOGLE_SERVICES_JSON secret on CI. The app does not need it yet.
-if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
-}
-
 // CI passes -PversionCode=<run number>; local builds default to 1.
 val appVersionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
 
@@ -61,7 +55,6 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
     implementation(platform(libs.compose.bom))
@@ -73,8 +66,6 @@ dependencies {
 
     implementation(libs.play.services.location)
 
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.firestore)
     implementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.junit)
