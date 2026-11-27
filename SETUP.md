@@ -10,7 +10,7 @@ Do these once. After that, every merge to `main` ships to Play internal testing 
 5. Open this folder in Android Studio once so it writes `local.properties` (points at the SDK).
 
 ## 2. Firebase
-You can skip this section while you design UI. A debug build without `app/google-services.json` runs in **demo mode**: "Sign in with Google" signs in a demo user, and items stay in memory until the app restarts. A release build without the file shows a "Firebase is not configured" screen.
+You can skip this section while you design UI. A debug build without `app/google-services.json` runs in **demo mode**: "Sign in with Google" signs in a demo user. A release build without the file shows a "Firebase is not configured" screen.
 
 1. Create a project at console.firebase.google.com.
 2. Add an Android app with package `com.sreekar.metrodost`. Add a second one for `com.sreekar.metrodost.debug` (debug builds).

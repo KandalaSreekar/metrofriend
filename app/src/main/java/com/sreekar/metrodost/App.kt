@@ -6,11 +6,10 @@ import com.sreekar.metrodost.bubble.StationBubble
 import com.sreekar.metrodost.data.AuthRepository
 import com.sreekar.metrodost.data.DemoAuthRepository
 import com.sreekar.metrodost.data.FirebaseAuthRepository
-import com.sreekar.metrodost.data.FirestoreItemRepository
-import com.sreekar.metrodost.data.InMemoryItemRepository
 import com.sreekar.metrodost.data.AndroidPlaceSearch
-import com.sreekar.metrodost.data.ItemRepository
+import com.sreekar.metrodost.data.FusedLocationSource
 import com.sreekar.metrodost.data.LocalPresetRouteRepository
+import com.sreekar.metrodost.data.LocationSource
 import com.sreekar.metrodost.data.PlaceSearch
 import com.sreekar.metrodost.data.PresetRouteRepository
 import com.sreekar.metrodost.data.SetupRepository
@@ -30,6 +29,8 @@ class App : Application() {
         private set
     lateinit var placeSearch: PlaceSearch
         private set
+    lateinit var locationSource: LocationSource
+        private set
     lateinit var tripManager: TripManager
         private set
     lateinit var tripAlerter: TripAlerter
@@ -38,8 +39,6 @@ class App : Application() {
     /** Null only in a release build made without app/google-services.json. */
     var authRepository: AuthRepository? = null
         private set
-    var itemRepository: ItemRepository? = null
-        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -47,16 +46,14 @@ class App : Application() {
         setupRepository = SetupRepository(this)
         presetRoutes = LocalPresetRouteRepository(this)
         placeSearch = AndroidPlaceSearch(this)
+        locationSource = FusedLocationSource(this)
         tripManager = TripManager(this)
         tripAlerter = TripAlerter(this) { themeRepository.mode.value }
         stationBubble = StationBubble(this, { themeRepository.mode.value }, presetRoutes, tripManager)
         if (FirebaseApp.getApps(this).isNotEmpty()) {
-            val auth = FirebaseAuthRepository(this)
-            authRepository = auth
-            itemRepository = FirestoreItemRepository(auth)
+            authRepository = FirebaseAuthRepository(this)
         } else if (BuildConfig.DEBUG) {
             authRepository = DemoAuthRepository()
-            itemRepository = InMemoryItemRepository.withSampleItems()
         }
     }
 }

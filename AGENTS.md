@@ -5,12 +5,12 @@ Android app (Kotlin, Jetpack Compose, Material 3). POC for MetroDost, an app tha
 ## Stack
 - UI: Jetpack Compose + Material 3. Light/dark/system theme via `ThemeRepository`.
 - Auth: Credential Manager "Sign in with Google" -> Firebase Auth (`data/AuthRepository.kt`).
-- Data: Firestore at `users/{uid}/items/{id}`, rules in `firestore.rules`.
+- Data: preset routes are stored on the phone (`LocalPresetRouteRepository`). Firestore and `firestore.rules` are set up but not used yet.
 - DI: manual, in `App.kt`. No Hilt unless asked.
 - Versions: `gradle/libs.versions.toml` only. Never hardcode versions in build files.
 
 ## Rules
-- The UI talks to data only through interfaces in `data/` (e.g. `ItemRepository`). Never import Firebase classes in `ui/`. This keeps a later move off Firebase cheap.
+- The UI talks to data only through interfaces in `data/` (e.g. `PresetRouteRepository`). Never import Firebase classes in `ui/`. This keeps a later move off Firebase cheap.
 - Keep `applicationId` = `com.sreekar.metrodost`. Never change it after the first Play upload.
 - Never commit `app/google-services.json`, keystores, or service-account JSON.
 - `compileSdk` is 37.2 (latest AndroidX needs it); `targetSdk` must meet Google Play's current requirement (36 as of Aug 2026).

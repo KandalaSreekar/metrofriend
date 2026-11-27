@@ -51,6 +51,7 @@
     <string name="where_to_stations">Stations</string>
     <string name="where_to_places">Places</string>
     <string name="where_to_nearest">Nearest station: %1$s (%2$s)</string>
+    <string name="where_to_nearest_you">Nearest station to you (%1$s away)</string>
     <string name="where_to_walk">%1$s from %2$s</string>
     <string name="where_to_change">Change destination</string>
     <string name="where_to_choose_from">Choose your start station.</string>

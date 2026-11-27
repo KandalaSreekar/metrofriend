@@ -153,6 +153,7 @@ private fun Root(
             is Screen.WhereTo -> WhereToScreen(
                 initialFromId = current.fromStationId,
                 placeSearch = app.placeSearch,
+                locationSource = app.locationSource,
                 tripActive = trip != null,
                 onStart = {
                     app.tripManager.start(it)

@@ -3,6 +3,7 @@ package com.sreekar.metrodost
 import com.sreekar.metrodost.stations.MetroLine
 import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.stations.nearestTo
+import com.sreekar.metrodost.stations.nearestWithin
 import com.sreekar.metrodost.tracking.StationTracker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,5 +52,12 @@ class MetroStationsTest {
         val d = ameerpet.distanceMetersTo(begumpet.latitude, begumpet.longitude)
         assertTrue("$d", d in 1200.0..1500.0)
         assertEquals(ameerpet, MetroStations.all.nearestTo(ameerpet.latitude + 0.0005, ameerpet.longitude))
+    }
+
+    @Test
+    fun nearestWithinIgnoresFarAwayLocations() {
+        val ameerpet = MetroStations.byId("ameerpet")!!
+        assertEquals(ameerpet, MetroStations.all.nearestWithin(ameerpet.latitude + 0.001, ameerpet.longitude, 10_000.0))
+        assertEquals(null, MetroStations.all.nearestWithin(17.0, 78.0, 10_000.0))
     }
 }

@@ -33,3 +33,6 @@ data class MetroStation(
 
 fun List<MetroStation>.nearestTo(latitude: Double, longitude: Double): MetroStation? =
     minByOrNull { it.distanceMetersTo(latitude, longitude) }
+
+fun List<MetroStation>.nearestWithin(latitude: Double, longitude: Double, maxMeters: Double): MetroStation? =
+    nearestTo(latitude, longitude)?.takeIf { it.distanceMetersTo(latitude, longitude) <= maxMeters }

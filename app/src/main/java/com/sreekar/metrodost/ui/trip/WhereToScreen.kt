@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrodost.R
+import com.sreekar.metrodost.data.LocationSource
 import com.sreekar.metrodost.data.Place
 import com.sreekar.metrodost.data.PlaceSearch
 import com.sreekar.metrodost.stations.MetroRoute
@@ -48,6 +49,7 @@ import com.sreekar.metrodost.stations.MetroStation
 import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.stations.RoutePlanner
 import com.sreekar.metrodost.stations.nearestTo
+import com.sreekar.metrodost.stations.nearestWithin
 import com.sreekar.metrodost.ui.routes.StationField
 import com.sreekar.metrodost.ui.station.RoutePreview
 import com.sreekar.metrodost.ui.station.StationLineDots
@@ -64,6 +66,7 @@ private data class Destination(val station: MetroStation, val placeName: String?
 fun WhereToScreen(
     initialFromId: String?,
     placeSearch: PlaceSearch,
+    locationSource: LocationSource,
     tripActive: Boolean,
     onStart: (MetroRoute) -> Unit,
     onBack: () -> Unit,
@@ -71,6 +74,7 @@ fun WhereToScreen(
     BackHandler(onBack = onBack)
     var from by remember(initialFromId) { mutableStateOf(initialFromId?.let(MetroStations::byId)) }
     var pickingFrom by remember { mutableStateOf(false) }
+    var nearestMeters by remember { mutableStateOf<Int?>(null) }
     var query by remember { mutableStateOf("") }
     var places by remember { mutableStateOf<List<Place>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
@@ -86,6 +90,16 @@ fun WhereToScreen(
         searching = false
     }
     LaunchedEffect(Unit) { if (destination == null) runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) {
+        if (from != null) return@LaunchedEffect
+        val here = locationSource.current() ?: return@LaunchedEffect
+        val nearest = MetroStations.all.nearestWithin(here.latitude, here.longitude, MAX_DEFAULT_START_METERS)
+            ?: return@LaunchedEffect
+        if (from == null) {
+            from = nearest
+            nearestMeters = nearest.distanceMetersTo(here.latitude, here.longitude).toInt()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -101,7 +115,11 @@ fun WhereToScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
             Column(Modifier.padding(horizontal = 16.dp)) {
-                StationField(stringResource(R.string.edit_route_from), from) { pickingFrom = true }
+                StationField(
+                    label = stringResource(R.string.edit_route_from),
+                    station = from,
+                    supporting = nearestMeters?.let { stringResource(R.string.where_to_nearest_you, formatDistance(it)) },
+                ) { pickingFrom = true }
                 Spacer(Modifier.height(12.dp))
             }
             val selected = destination
@@ -152,6 +170,7 @@ fun WhereToScreen(
             title = stringResource(R.string.edit_route_from),
             onPick = {
                 from = it
+                nearestMeters = null
                 pickingFrom = false
             },
             onDismiss = { pickingFrom = false },
@@ -281,3 +300,4 @@ private fun formatDistance(meters: Int): String =
 
 private const val SEARCH_DELAY_MS = 500L
 private const val MAX_STATIONS = 5
+private const val MAX_DEFAULT_START_METERS = 10_000.0

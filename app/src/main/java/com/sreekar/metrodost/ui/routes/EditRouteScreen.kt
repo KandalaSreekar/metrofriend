@@ -177,11 +177,12 @@ fun EditRouteScreen(
 }
 
 @Composable
-fun StationField(label: String, station: MetroStation?, onClick: () -> Unit) {
+fun StationField(label: String, station: MetroStation?, supporting: String? = null, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = MaterialTheme.shapes.medium, tonalElevation = 2.dp) {
         ListItem(
             overlineContent = { Text(label) },
             headlineContent = { Text(station?.name ?: stringResource(R.string.edit_route_choose_station)) },
+            supportingContent = supporting?.let { { Text(it) } },
             leadingContent = station?.let { { StationLineDots(it) } },
         )
     }
