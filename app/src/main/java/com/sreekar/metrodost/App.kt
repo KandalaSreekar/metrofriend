@@ -2,6 +2,7 @@ package com.sreekar.metrodost
 
 import android.app.Application
 import com.google.firebase.FirebaseApp
+import com.sreekar.metrodost.bubble.StationBubble
 import com.sreekar.metrodost.data.AuthRepository
 import com.sreekar.metrodost.data.DemoAuthRepository
 import com.sreekar.metrodost.data.FirebaseAuthRepository
@@ -17,6 +18,8 @@ class App : Application() {
         private set
     lateinit var setupRepository: SetupRepository
         private set
+    lateinit var stationBubble: StationBubble
+        private set
 
     /** Null only in a release build made without app/google-services.json. */
     var authRepository: AuthRepository? = null
@@ -28,6 +31,7 @@ class App : Application() {
         super.onCreate()
         themeRepository = ThemeRepository(this)
         setupRepository = SetupRepository(this)
+        stationBubble = StationBubble(this) { themeRepository.mode.value }
         if (FirebaseApp.getApps(this).isNotEmpty()) {
             val auth = FirebaseAuthRepository(this)
             authRepository = auth

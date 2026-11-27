@@ -19,6 +19,7 @@ import com.sreekar.metrodost.data.AuthRepository
 import com.sreekar.metrodost.data.ItemRepository
 import com.sreekar.metrodost.data.SetupRepository
 import com.sreekar.metrodost.data.ThemeMode
+import com.sreekar.metrodost.tracking.StationTracker
 import com.sreekar.metrodost.ui.auth.SignInScreen
 import com.sreekar.metrodost.ui.items.ItemsScreen
 import com.sreekar.metrodost.ui.setup.SetupScreen
@@ -50,6 +51,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        StationTracker.sync(this)
+    }
+
+    companion object {
+        const val EXTRA_STATION_ID = "com.sreekar.metrodost.extra.STATION_ID"
     }
 }
 

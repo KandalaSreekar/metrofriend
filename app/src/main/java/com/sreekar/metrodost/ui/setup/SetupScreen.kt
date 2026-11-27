@@ -1,9 +1,11 @@
 package com.sreekar.metrodost.ui.setup
 
 import android.Manifest
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,44 +43,68 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.sreekar.metrodost.R
-import com.sreekar.metrodost.dictation.DictationSetup
+import com.sreekar.metrodost.stations.MetroStations
+import com.sreekar.metrodost.tracking.StationTracker
+import com.sreekar.metrodost.tracking.TrackingPermissions
+
+data class SetupState(
+    val location: Boolean,
+    val backgroundLocation: Boolean,
+    val overlay: Boolean,
+    val locationDenied: Boolean,
+) {
+    val complete: Boolean get() = location && backgroundLocation && overlay
+}
 
 @Composable
 fun SetupScreen(onFinish: () -> Unit) {
     val context = LocalContext.current
-    var micGranted by remember { mutableStateOf(DictationSetup.hasMicrophonePermission(context)) }
-    var micDenied by remember { mutableStateOf(false) }
-    var bubbleEnabled by remember { mutableStateOf(DictationSetup.isBubbleEnabled(context)) }
+    fun read(denied: Boolean = false) = SetupState(
+        location = TrackingPermissions.hasLocation(context),
+        backgroundLocation = TrackingPermissions.hasBackgroundLocation(context),
+        overlay = TrackingPermissions.canDrawOverlays(context),
+        locationDenied = denied,
+    )
+    var state by remember { mutableStateOf(read()) }
     var showDisclosure by remember { mutableStateOf(false) }
 
     LifecycleResumeEffect(Unit) {
-        micGranted = DictationSetup.hasMicrophonePermission(context)
-        bubbleEnabled = DictationSetup.isBubbleEnabled(context)
+        state = read(state.locationDenied)
+        StationTracker.sync(context)
         onPauseOrDispose { }
     }
 
-    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        micGranted = granted
-        micDenied = !granted
+    val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        state = read(denied = !TrackingPermissions.hasLocation(context))
+    }
+    val backgroundLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        state = read(state.locationDenied)
+        StationTracker.sync(context)
     }
 
     SetupContent(
-        micGranted = micGranted,
-        micDenied = micDenied,
-        bubbleEnabled = bubbleEnabled,
-        onAllowMic = {
-            if (micDenied) context.startActivity(DictationSetup.appSettingsIntent(context))
-            else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        state = state,
+        onAllowLocation = {
+            if (state.locationDenied) {
+                context.startActivity(TrackingPermissions.appSettingsIntent(context))
+            } else {
+                locationLauncher.launch(
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                )
+            }
         },
-        onEnableBubble = { showDisclosure = true },
+        onAllowBackground = { showDisclosure = true },
+        onAllowOverlay = { context.startActivity(TrackingPermissions.overlaySettingsIntent(context)) },
         onFinish = onFinish,
     )
 
     if (showDisclosure) {
-        AccessibilityDisclosure(
+        BackgroundLocationDisclosure(
             onAgree = {
                 showDisclosure = false
-                context.startActivity(DictationSetup.accessibilitySettingsIntent())
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                }
             },
             onDecline = { showDisclosure = false },
         )
@@ -87,11 +113,10 @@ fun SetupScreen(onFinish: () -> Unit) {
 
 @Composable
 fun SetupContent(
-    micGranted: Boolean,
-    micDenied: Boolean,
-    bubbleEnabled: Boolean,
-    onAllowMic: () -> Unit,
-    onEnableBubble: () -> Unit,
+    state: SetupState,
+    onAllowLocation: () -> Unit,
+    onAllowBackground: () -> Unit,
+    onAllowOverlay: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -115,27 +140,46 @@ fun SetupContent(
             Spacer(Modifier.height(24.dp))
             SetupStep(
                 number = 1,
-                title = stringResource(R.string.setup_mic_title),
-                body = stringResource(R.string.setup_mic_body),
-                done = micGranted,
-                actionLabel = stringResource(if (micDenied) R.string.setup_mic_settings else R.string.setup_mic_action),
-                onAction = onAllowMic,
+                title = stringResource(R.string.setup_location_title),
+                body = stringResource(R.string.setup_location_body),
+                done = state.location,
+                enabled = true,
+                actionLabel = stringResource(
+                    if (state.locationDenied) R.string.setup_open_settings else R.string.setup_allow,
+                ),
+                onAction = onAllowLocation,
             )
             Spacer(Modifier.height(12.dp))
             SetupStep(
                 number = 2,
-                title = stringResource(R.string.setup_bubble_title),
-                body = stringResource(R.string.setup_bubble_body),
-                done = bubbleEnabled,
-                actionLabel = stringResource(R.string.setup_bubble_action),
-                onAction = onEnableBubble,
+                title = stringResource(R.string.setup_background_title),
+                body = stringResource(R.string.setup_background_body),
+                done = state.backgroundLocation,
+                enabled = state.location,
+                actionLabel = stringResource(R.string.setup_allow),
+                onAction = onAllowBackground,
+            )
+            Spacer(Modifier.height(12.dp))
+            SetupStep(
+                number = 3,
+                title = stringResource(R.string.setup_overlay_title),
+                body = stringResource(R.string.setup_overlay_body),
+                done = state.overlay,
+                enabled = true,
+                actionLabel = stringResource(R.string.setup_allow),
+                onAction = onAllowOverlay,
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                MetroStations.ATTRIBUTION,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val ready = micGranted && bubbleEnabled
-        Button(onClick = onFinish, enabled = ready, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onFinish, enabled = state.complete, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.setup_continue))
         }
-        if (!ready) {
+        if (!state.complete) {
             TextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.setup_later))
             }
@@ -149,6 +193,7 @@ private fun SetupStep(
     title: String,
     body: String,
     done: Boolean,
+    enabled: Boolean,
     actionLabel: String,
     onAction: () -> Unit,
 ) {
@@ -160,7 +205,7 @@ private fun SetupStep(
                 color = if (done) colors.primary else colors.secondaryContainer,
                 modifier = Modifier.size(32.dp),
             ) {
-                Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Box(contentAlignment = Alignment.Center) {
                     if (done) {
                         Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.setup_done), tint = colors.onPrimary)
                     } else {
@@ -174,7 +219,7 @@ private fun SetupStep(
                 Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 if (!done) {
                     Spacer(Modifier.height(12.dp))
-                    FilledTonalButton(onClick = onAction) { Text(actionLabel) }
+                    FilledTonalButton(onClick = onAction, enabled = enabled) { Text(actionLabel) }
                 }
             }
         }
@@ -182,7 +227,7 @@ private fun SetupStep(
 }
 
 @Composable
-private fun AccessibilityDisclosure(onAgree: () -> Unit, onDecline: () -> Unit) {
+private fun BackgroundLocationDisclosure(onAgree: () -> Unit, onDecline: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDecline,
         title = { Text(stringResource(R.string.disclosure_title)) },
@@ -197,11 +242,10 @@ private fun AccessibilityDisclosure(onAgree: () -> Unit, onDecline: () -> Unit) 
 private fun SetupContentPreview() {
     MaterialTheme {
         SetupContent(
-            micGranted = true,
-            micDenied = false,
-            bubbleEnabled = false,
-            onAllowMic = {},
-            onEnableBubble = {},
+            state = SetupState(location = true, backgroundLocation = false, overlay = false, locationDenied = false),
+            onAllowLocation = {},
+            onAllowBackground = {},
+            onAllowOverlay = {},
             onFinish = {},
         )
     }

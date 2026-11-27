@@ -1,5 +1,7 @@
 <resources>
     <color name="ic_launcher_background">#2E5BBA</color>
-    <color name="bubble_idle">#FF2E5BBA</color>
-    <color name="bubble_listening">#FFD93025</color>
+    <color name="bubble_background">#FF2E5BBA</color>
+    <color name="bubble_icon">#FFFFFFFF</color>
+    <color name="bubble_dismiss_target">#CC202124</color>
+    <color name="bubble_dismiss_active">#FFD93025</color>
 </resources>
