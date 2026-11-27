@@ -32,7 +32,8 @@ class LocalPresetRouteRepository(context: Context) : PresetRouteRepository {
                     .put("name", it.name)
                     .put("from", it.fromStationId)
                     .put("to", it.toStationId)
-                    .put("departure", it.departure.toString()),
+                    .put("departure", it.departure.toString())
+                    .put("reminder", it.reminder?.let(::encodeReminder) ?: JSONObject.NULL),
             )
         }
         prefs.edit { putString(KEY, array.toString()) }
@@ -51,10 +52,24 @@ class LocalPresetRouteRepository(context: Context) : PresetRouteRepository {
                     fromStationId = o.getString("from"),
                     toStationId = o.getString("to"),
                     departure = LocalTime.parse(o.getString("departure")),
+                    reminder = o.optJSONObject("reminder")?.let(::decodeReminder),
                 )
             }
         }.getOrDefault(emptyList())
     }
+
+    private fun encodeReminder(reminder: StopReminder): JSONObject =
+        JSONObject()
+            .put("station", reminder.stationId)
+            .put("message", reminder.message)
+            .put("phone", reminder.phone ?: JSONObject.NULL)
+
+    private fun decodeReminder(o: JSONObject): StopReminder =
+        StopReminder(
+            stationId = o.getString("station"),
+            message = o.getString("message"),
+            phone = if (o.isNull("phone")) null else o.getString("phone"),
+        )
 
     private companion object { const val KEY = "presets" }
 }

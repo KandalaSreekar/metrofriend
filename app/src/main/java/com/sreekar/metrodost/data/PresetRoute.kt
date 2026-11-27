@@ -10,6 +10,13 @@ data class PresetRoute(
     val fromStationId: String,
     val toStationId: String,
     val departure: LocalTime,
+    val reminder: StopReminder? = null,
+)
+
+data class StopReminder(
+    val stationId: String,
+    val message: String,
+    val phone: String? = null,
 )
 
 object PresetSuggestion {

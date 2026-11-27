@@ -102,7 +102,7 @@ class TripService : Service() {
                 is TripEvent.Arrived -> {
                     app.eventLog.add("STATION", "At ${event.destination.name}, stop $stops of $stops${missedText(event.missed)}$gps.")
                     app.eventLog.add("TRIP", "Arrived at ${event.destination.name}. Trip ended.")
-                    app.stationBubble.dismissUntilLeave(event.destination.id)
+                    app.stationBubble.quietAfterArrival(event.destination.id)
                     notifications.notify(
                         ALERT_NOTIFICATION_ID,
                         alertNotification(getString(R.string.trip_arrived_title, event.destination.name), getString(R.string.trip_arrived_body)),

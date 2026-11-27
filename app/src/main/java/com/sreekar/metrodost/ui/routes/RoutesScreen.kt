@@ -43,6 +43,8 @@ import com.sreekar.metrodost.data.PresetRoute
 import com.sreekar.metrodost.data.ThemeMode
 import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.stations.RoutePlanner
+import com.sreekar.metrodost.stations.TransferKey
+import com.sreekar.metrodost.stations.transferKeys
 import com.sreekar.metrodost.trip.TripState
 import com.sreekar.metrodost.ui.station.routeSummary
 import java.time.format.DateTimeFormatter
@@ -63,6 +65,7 @@ fun RoutesScreen(
     onEndTrip: () -> Unit,
     onFixSetup: () -> Unit,
     onOpenLog: () -> Unit,
+    onEditGuide: (TransferKey) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -101,7 +104,7 @@ fun RoutesScreen(
                 item { SetupWarningCard(onFixSetup) }
             }
             if (trip != null) {
-                item { ActiveTripCard(trip, onEndTrip) }
+                item { ActiveTripCard(trip, onEndTrip, onEditGuide) }
             }
             item { WhereToField(onWhereTo) }
             item {
@@ -162,7 +165,7 @@ private fun SetupWarningCard(onFix: () -> Unit) {
 }
 
 @Composable
-private fun ActiveTripCard(trip: TripState, onEndTrip: () -> Unit) {
+private fun ActiveTripCard(trip: TripState, onEndTrip: () -> Unit, onEditGuide: (TransferKey) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Card(colors = CardDefaults.cardColors(containerColor = colors.primaryContainer)) {
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
@@ -178,6 +181,11 @@ private fun ActiveTripCard(trip: TripState, onEndTrip: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onPrimaryContainer,
             )
+            trip.route.transferKeys.forEach { key ->
+                TextButton(onClick = { onEditGuide(key) }) {
+                    Text(stringResource(R.string.trip_guide_button, key.station.name))
+                }
+            }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = onEndTrip) { Text(stringResource(R.string.trip_end)) }
         }

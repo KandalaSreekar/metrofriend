@@ -43,6 +43,7 @@ private sealed interface Screen {
 
 class MainActivity : ComponentActivity() {
     private val whereToRequest: MutableState<String?> = mutableStateOf(null)
+    private val guideRequest: MutableState<String?> = mutableStateOf(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,7 +55,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by app.themeRepository.mode.collectAsStateWithLifecycle()
             AppTheme(themeMode) {
                 Surface(Modifier.fillMaxSize()) {
-                    Root(app = app, themeMode = themeMode, whereToRequest = whereToRequest)
+                    Root(app = app, themeMode = themeMode, whereToRequest = whereToRequest, guideRequest = guideRequest)
                 }
             }
         }
@@ -77,14 +78,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        if (intent?.action == ACTION_WHERE_TO) {
-            whereToRequest.value = intent.getStringExtra(EXTRA_STATION_ID).orEmpty()
+        when (intent?.action) {
+            ACTION_WHERE_TO -> whereToRequest.value = intent.getStringExtra(EXTRA_STATION_ID).orEmpty()
+            ACTION_EDIT_GUIDE -> guideRequest.value = intent.getStringExtra(EXTRA_GUIDE_KEY)
         }
     }
 
     companion object {
         const val ACTION_WHERE_TO = "com.sreekar.metrodost.action.WHERE_TO"
         const val EXTRA_STATION_ID = "com.sreekar.metrodost.extra.STATION_ID"
+        const val ACTION_EDIT_GUIDE = "com.sreekar.metrodost.action.EDIT_GUIDE"
+        const val EXTRA_GUIDE_KEY = "com.sreekar.metrodost.extra.GUIDE_KEY"
     }
 }
 
@@ -93,6 +97,7 @@ private fun Root(
     app: App,
     themeMode: ThemeMode,
     whereToRequest: MutableState<String?>,
+    guideRequest: MutableState<String?>,
 ) {
     val setupDone by app.setupRepository.done.collectAsStateWithLifecycle()
     val presets by app.presetRoutes.presets.collectAsStateWithLifecycle()
@@ -114,6 +119,14 @@ private fun Root(
         }
     }
 
+    val guideKey = guideRequest.value
+    LaunchedEffect(guideKey) {
+        if (guideKey != null) {
+            TransferKey.parse(guideKey)?.let { screen = Screen.EditGuide(it, Screen.Routes) }
+            guideRequest.value = null
+        }
+    }
+
     when {
         !setupDone -> SetupScreen(onFinish = app.setupRepository::markDone)
         else -> when (val current = screen) {
@@ -127,8 +140,9 @@ private fun Root(
                 onAdd = { screen = Screen.EditRoute(null) },
                 onEdit = { screen = Screen.EditRoute(it) },
                 onStart = { preset ->
-                    RoutePlanner.plan(preset.fromStationId, preset.toStationId)?.let(app.tripManager::start)
+                    RoutePlanner.plan(preset.fromStationId, preset.toStationId)?.let { app.tripManager.start(it, preset.reminder) }
                 },
+                onEditGuide = { screen = Screen.EditGuide(it, Screen.Routes) },
                 onEndTrip = app.tripManager::stop,
                 onFixSetup = { screen = Screen.Setup },
                 onOpenLog = { screen = Screen.Log },

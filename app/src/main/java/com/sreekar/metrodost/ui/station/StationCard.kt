@@ -101,13 +101,14 @@ fun StationCard(
                 Surface(shape = RoundedCornerShape(20.dp), color = colors.primaryContainer) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text(
-                            stringResource(R.string.station_card_question, suggestion.name),
+                            stringResource(R.string.station_card_question, suggestedRoute.to.name),
                             style = MaterialTheme.typography.titleLarge,
                             color = colors.onPrimaryContainer,
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            stringResource(R.string.route_from_to, suggestedRoute.from.name, suggestedRoute.to.name) +
+                            suggestion.name + " · " +
+                                stringResource(R.string.route_from_to, suggestedRoute.from.name, suggestedRoute.to.name) +
                                 " · " + routeSummary(suggestedRoute),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onPrimaryContainer,

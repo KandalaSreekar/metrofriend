@@ -1,6 +1,11 @@
 package com.sreekar.metrodost.ui.routes
 
+import android.content.Intent
+import android.provider.ContactsContract
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,11 +40,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrodost.R
 import com.sreekar.metrodost.data.GuideStep
 import com.sreekar.metrodost.data.PresetRoute
+import com.sreekar.metrodost.data.StopReminder
 import com.sreekar.metrodost.stations.TransferKey
 import java.io.File
 import com.sreekar.metrodost.stations.MetroStation
@@ -53,7 +63,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.UUID
 
-private enum class Picking { FROM, TO }
+private enum class Picking { FROM, TO, REMINDER }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,8 +83,36 @@ fun EditRouteScreen(
     var departure by remember { mutableStateOf(existing?.departure ?: LocalTime.of(9, 0)) }
     var picking by remember { mutableStateOf<Picking?>(null) }
     var pickingTime by remember { mutableStateOf(false) }
+    var reminderStation by remember { mutableStateOf(existing?.reminder?.stationId?.let(MetroStations::byId)) }
+    var reminderMessage by remember { mutableStateOf(existing?.reminder?.message.orEmpty()) }
+    var reminderPhone by remember { mutableStateOf(existing?.reminder?.phone.orEmpty()) }
     val route = if (from != null && to != null) RoutePlanner.plan(from!!.id, to!!.id) else null
-    val valid = name.isNotBlank() && route != null
+    val stopChoices = route?.path?.drop(1)?.dropLast(1).orEmpty()
+    val reminderOffRoute = reminderStation != null && reminderStation !in stopChoices
+    val reminderNoMessage = reminderStation != null && reminderMessage.isBlank()
+    val valid = name.isNotBlank() && route != null && !reminderOffRoute && !reminderNoMessage
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val contactPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uri = result.data?.data ?: return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.query(
+                uri,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    reminderPhone = cursor.getString(0).orEmpty()
+                    val contact = cursor.getString(1)
+                    if (reminderMessage.isBlank() && !contact.isNullOrBlank()) {
+                        reminderMessage = resources.getString(R.string.reminder_call_message, contact)
+                    }
+                }
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -133,6 +171,58 @@ fun EditRouteScreen(
                 Spacer(Modifier.height(12.dp))
                 RoutePreview(route, guides = guides, photoFile = photoFile, onEditGuide = onEditGuide)
             }
+            if (route != null && (stopChoices.isNotEmpty() || reminderStation != null)) {
+                Spacer(Modifier.height(24.dp))
+                Text(stringResource(R.string.reminder_title), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.reminder_help),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                StationField(
+                    stringResource(R.string.reminder_station),
+                    reminderStation,
+                    supporting = if (reminderOffRoute) stringResource(R.string.reminder_off_route) else null,
+                ) { picking = Picking.REMINDER }
+                if (reminderStation != null) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = reminderMessage,
+                        onValueChange = { reminderMessage = it },
+                        label = { Text(stringResource(R.string.reminder_message)) },
+                        placeholder = { Text(stringResource(R.string.reminder_message_hint)) },
+                        isError = reminderNoMessage,
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = reminderPhone,
+                        onValueChange = { reminderPhone = it },
+                        label = { Text(stringResource(R.string.reminder_phone)) },
+                        supportingText = { Text(stringResource(R.string.reminder_phone_help)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        trailingIcon = {
+                            IconButton(onClick = {
+                                runCatching {
+                                    contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+                                }
+                            }) {
+                                Icon(Icons.Filled.Person, contentDescription = stringResource(R.string.reminder_pick_contact))
+                            }
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TextButton(onClick = {
+                        reminderStation = null
+                        reminderMessage = ""
+                        reminderPhone = ""
+                    }) { Text(stringResource(R.string.reminder_remove)) }
+                }
+            }
             Spacer(Modifier.height(24.dp))
             Button(
                 onClick = {
@@ -143,6 +233,9 @@ fun EditRouteScreen(
                             fromStationId = from!!.id,
                             toStationId = to!!.id,
                             departure = departure,
+                            reminder = reminderStation?.let {
+                                StopReminder(it.id, reminderMessage.trim(), reminderPhone.trim().ifEmpty { null })
+                            },
                         ),
                     )
                 },
@@ -156,12 +249,23 @@ fun EditRouteScreen(
 
     picking?.let { which ->
         StationPickerDialog(
-            title = stringResource(if (which == Picking.FROM) R.string.edit_route_from else R.string.edit_route_to),
+            title = stringResource(
+                when (which) {
+                    Picking.FROM -> R.string.edit_route_from
+                    Picking.TO -> R.string.edit_route_to
+                    Picking.REMINDER -> R.string.reminder_station
+                },
+            ),
             onPick = {
-                if (which == Picking.FROM) from = it else to = it
+                when (which) {
+                    Picking.FROM -> from = it
+                    Picking.TO -> to = it
+                    Picking.REMINDER -> reminderStation = it
+                }
                 picking = null
             },
             onDismiss = { picking = null },
+            choices = if (which == Picking.REMINDER) stopChoices else MetroStations.all,
         )
     }
 

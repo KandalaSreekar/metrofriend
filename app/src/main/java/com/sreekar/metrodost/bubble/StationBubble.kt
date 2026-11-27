@@ -22,6 +22,7 @@ import com.sreekar.metrodost.data.PresetSuggestion
 import com.sreekar.metrodost.data.ThemeMode
 import com.sreekar.metrodost.stations.MetroHours
 import com.sreekar.metrodost.stations.MetroStation
+import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.stations.RoutePlanner
 import com.sreekar.metrodost.tracking.TrackingPermissions
 import com.sreekar.metrodost.ui.station.StationCardOverlay
@@ -46,7 +47,7 @@ class StationBubble(
     private val targetWindowSize = dp(96)
     private val edgeMargin = dp(12)
     private val targetBottomMargin = dp(48)
-    private val dismissed = mutableSetOf<String>()
+    private val dismissed = mutableMapOf<String, String>()
 
     private var station: MetroStation? = null
     private var appInForeground = false
@@ -58,7 +59,7 @@ class StationBubble(
 
     fun show(station: MetroStation) {
         val blocked = when {
-            station.id in dismissed -> "you dismissed it here until you leave"
+            station.id in dismissed -> dismissed.getValue(station.id)
             tripManager.isActive -> "a trip is in progress"
             !TrackingPermissions.canDrawOverlays(appContext) -> "'Display over other apps' is off"
             else -> null
@@ -92,14 +93,14 @@ class StationBubble(
         if (!card.isShowing) bubble?.visibility = if (foreground) View.GONE else View.VISIBLE
     }
 
-    fun dismissUntilLeave(stationId: String) {
-        dismissed += stationId
+    fun quietAfterArrival(stationId: String) {
+        dismissed[stationId] = "your trip ended here, so it stays hidden until you leave"
         if (station?.id == stationId) removeAll()
     }
 
     private fun dismiss() {
         station?.let {
-            dismissed += it.id
+            dismissed[it.id] = "you dismissed it here until you leave"
             log.add("BUBBLE", "Not taking the metro at ${it.name}. Hidden until you leave.")
         }
         removeAll()
@@ -278,7 +279,8 @@ class StationBubble(
         val suggestedRoute = suggestion?.let { RoutePlanner.plan(it.fromStationId, it.toStationId) }
         log.add(
             "BUBBLE",
-            "Card opened at ${current.name}: " + (suggestion?.let { "asked 'Going to ${it.name}?'" } ?: "no preset starts here") + ".",
+            "Card opened at ${current.name}: " +
+                (suggestion?.let { "asked about route '${it.name}' to ${MetroStations.byId(it.toStationId)?.name}" } ?: "no preset starts here") + ".",
         )
         card.show {
             AppTheme(themeMode()) {
@@ -302,10 +304,10 @@ class StationBubble(
 
     private fun startPreset(preset: PresetRoute) {
         val route = RoutePlanner.plan(preset.fromStationId, preset.toStationId) ?: return
-        log.add("BUBBLE", "Yes, going to ${preset.name}.")
-        station?.let { dismissed += it.id }
+        log.add("BUBBLE", "Yes, started route '${preset.name}'.")
+        station?.let { dismissed[it.id] = "your trip started here" }
         removeAll()
-        tripManager.start(route)
+        tripManager.start(route, preset.reminder)
     }
 
     private fun openWhereTo(station: MetroStation) {

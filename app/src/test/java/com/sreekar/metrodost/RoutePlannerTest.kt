@@ -58,18 +58,24 @@ class RoutePlannerTest {
     }
 
     @Test
-    fun alertsFireOneStationBeforeTransferAndDestination() {
+    fun alertsFireHalfwayToTheTransferAndTheDestination() {
         val route = RoutePlanner.plan("s-r-nagar", "yusufguda")!!
         val trip = TripProgress(route)
         assertEquals(listOf("s-r-nagar", "ameerpet", "madhura-nagar", "yusufguda"), trip.path.map { it.id })
-        assertTrue(trip.start().filterIsInstance<TripEvent.Alert>().single().alert.station.id == "ameerpet")
+        assertTrue(trip.start().none { it is TripEvent.Alert })
+
+        val start = MetroStations.require("s-r-nagar")
+        val ameerpet = MetroStations.require("ameerpet")
+        assertTrue(trip.onLocation(start.latitude * 0.7 + ameerpet.latitude * 0.3, start.longitude * 0.7 + ameerpet.longitude * 0.3).isEmpty())
+        val halfway = trip.onLocation(start.latitude * 0.4 + ameerpet.latitude * 0.6, start.longitude * 0.4 + ameerpet.longitude * 0.6)
+        assertEquals("ameerpet", halfway.filterIsInstance<TripEvent.Alert>().single().alert.station.id)
 
         val madhura = MetroStations.require("madhura-nagar")
-        val atMadhura = trip.onLocation(madhura.latitude, madhura.longitude)
-        val destinationAlert = atMadhura.filterIsInstance<TripEvent.Alert>().single()
-        assertEquals("yusufguda", destinationAlert.alert.station.id)
-
+        assertTrue(trip.onLocation(madhura.latitude, madhura.longitude).none { it is TripEvent.Alert })
         val yusufguda = MetroStations.require("yusufguda")
+        val nearEnd = trip.onLocation(madhura.latitude * 0.4 + yusufguda.latitude * 0.6, madhura.longitude * 0.4 + yusufguda.longitude * 0.6)
+        assertEquals("yusufguda", nearEnd.filterIsInstance<TripEvent.Alert>().single().alert.station.id)
+
         val atEnd = trip.onLocation(yusufguda.latitude, yusufguda.longitude)
         assertTrue(atEnd.single() is TripEvent.Arrived)
         assertTrue(trip.arrived)

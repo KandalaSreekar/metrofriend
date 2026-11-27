@@ -32,17 +32,22 @@ import com.sreekar.metrodost.R
 import com.sreekar.metrodost.stations.MetroStation
 import com.sreekar.metrodost.stations.MetroStations
 
-fun matchingStations(query: String): List<MetroStation> {
+fun matchingStations(query: String, choices: List<MetroStation> = MetroStations.all): List<MetroStation> {
     val q = query.trim()
-    if (q.isEmpty()) return MetroStations.all.sortedBy { it.name }
-    return MetroStations.all
+    if (q.isEmpty()) return choices.sortedBy { it.name }
+    return choices
         .filter { it.name.contains(q, ignoreCase = true) }
         .sortedWith(compareBy({ !it.name.startsWith(q, ignoreCase = true) }, { it.name }))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StationPickerDialog(title: String, onPick: (MetroStation) -> Unit, onDismiss: () -> Unit) {
+fun StationPickerDialog(
+    title: String,
+    onPick: (MetroStation) -> Unit,
+    onDismiss: () -> Unit,
+    choices: List<MetroStation> = MetroStations.all,
+) {
     var query by remember { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold(
@@ -67,7 +72,7 @@ fun StationPickerDialog(title: String, onPick: (MetroStation) -> Unit, onDismiss
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 )
                 LazyColumn {
-                    items(matchingStations(query), key = { it.id }) { station ->
+                    items(matchingStations(query, choices), key = { it.id }) { station ->
                         ListItem(
                             headlineContent = { Text(station.name) },
                             supportingContent = { Text(station.lines.joinToString(" · ") { it.displayName }) },

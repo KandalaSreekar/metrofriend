@@ -1,5 +1,6 @@
 package com.sreekar.metrodost.trip
 
+import com.sreekar.metrodost.data.StopReminder
 import com.sreekar.metrodost.stations.MetroRoute
 import com.sreekar.metrodost.stations.MetroStation
 import com.sreekar.metrodost.stations.TransferKey
@@ -10,8 +11,10 @@ data class TripAlert(
     val station: MetroStation,
     val detail: String,
     val transfer: TransferKey? = null,
+    val call: String? = null,
+    val atStation: Boolean = false,
 ) {
-    val title: String get() = "Next station: ${station.name}"
+    val title: String get() = if (atStation) "At ${station.name}" else "Next station: ${station.name}"
     val message: String get() = "$title. $detail"
 }
 
@@ -27,7 +30,11 @@ sealed interface TripEvent {
     data class Arrived(val destination: MetroStation, val missed: Int) : TripEvent
 }
 
-class TripProgress(val route: MetroRoute, private val matchRadiusMeters: Double = MATCH_RADIUS_METERS) {
+class TripProgress(
+    val route: MetroRoute,
+    val reminder: StopReminder? = null,
+    private val matchRadiusMeters: Double = MATCH_RADIUS_METERS,
+) {
     val path: List<MetroStation> = route.path
     val alerts: List<TripAlert> = buildAlerts()
     private val fired = mutableSetOf<Int>()
@@ -44,8 +51,23 @@ class TripProgress(val route: MetroRoute, private val matchRadiusMeters: Double 
             .filter { it.second <= matchRadiusMeters }
             .minByOrNull { it.second }
             ?.first
-            ?: return emptyList()
-        return advanceTo(match.index)
+        val events = match?.let { advanceTo(it.index) }.orEmpty()
+        if (arrived) return events
+        return events + approachAlerts(latitude, longitude)
+    }
+
+    private fun approachAlerts(latitude: Double, longitude: Double): List<TripEvent> {
+        val events = mutableListOf<TripEvent>()
+        alerts.forEachIndexed { i, alert ->
+            if (i in fired || alert.atStation) return@forEachIndexed
+            if (reachedIndex !in alert.alertAtIndex - 1..alert.alertAtIndex) return@forEachIndexed
+            val previous = path[alert.alertAtIndex].distanceMetersTo(latitude, longitude)
+            val target = path[alert.alertAtIndex + 1].distanceMetersTo(latitude, longitude)
+            if (target > previous) return@forEachIndexed
+            fired += i
+            events += TripEvent.Alert(alert)
+        }
+        return events
     }
 
     fun start(): List<TripEvent> = advanceTo(0, force = true)
@@ -56,7 +78,8 @@ class TripProgress(val route: MetroRoute, private val matchRadiusMeters: Double 
         reachedIndex = index
         val events = mutableListOf<TripEvent>()
         alerts.forEachIndexed { i, alert ->
-            if (i in fired || alert.alertAtIndex > reachedIndex) return@forEachIndexed
+            val dueAt = if (alert.atStation) alert.alertAtIndex else alert.alertAtIndex + 1
+            if (i in fired || reachedIndex < dueAt) return@forEachIndexed
             fired += i
             if (reachedIndex <= alert.alertAtIndex + 1 && reachedIndex < path.lastIndex) {
                 events += TripEvent.Alert(alert)
@@ -72,6 +95,27 @@ class TripProgress(val route: MetroRoute, private val matchRadiusMeters: Double 
     }
 
     private fun buildAlerts(): List<TripAlert> {
+        val legAlerts = buildLegAlerts()
+        val stop = reminderAlert() ?: return legAlerts
+        return (legAlerts + stop).sortedBy { it.alertAtIndex }
+    }
+
+    private fun reminderAlert(): TripAlert? {
+        val stop = reminder ?: return null
+        val text = stop.message.trim()
+        if (text.isEmpty()) return null
+        val index = path.indices.firstOrNull { it in 1 until path.lastIndex && path[it].id == stop.stationId } ?: return null
+        val detail = if (text.last() in ".?!") text else "$text."
+        return TripAlert(
+            alertAtIndex = index,
+            station = path[index],
+            detail = detail,
+            call = stop.phone?.trim()?.ifEmpty { null },
+            atStation = true,
+        )
+    }
+
+    private fun buildLegAlerts(): List<TripAlert> {
         var offset = 0
         return route.legs.mapIndexed { i, leg ->
             val endIndex = offset + leg.stops

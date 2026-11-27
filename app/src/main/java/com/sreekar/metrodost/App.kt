@@ -51,7 +51,7 @@ class App : Application() {
         locationSource = FusedLocationSource(this)
         tripManager = TripManager(this, eventLog)
         transferGuides = LocalTransferGuideRepository(this)
-        tripAlerter = TripAlerter(this, { themeRepository.mode.value }, transferGuides)
+        tripAlerter = TripAlerter(this, { themeRepository.mode.value }, transferGuides, eventLog)
         stationBubble = StationBubble(this, { themeRepository.mode.value }, presetRoutes, tripManager, eventLog)
     }
 }
