@@ -7,11 +7,13 @@ import com.sreekar.metrodost.data.EventLog
 import com.sreekar.metrodost.data.FileEventLog
 import com.sreekar.metrodost.data.FusedLocationSource
 import com.sreekar.metrodost.data.LocalPresetRouteRepository
+import com.sreekar.metrodost.data.LocalTransferGuideRepository
 import com.sreekar.metrodost.data.LocationSource
 import com.sreekar.metrodost.data.PlaceSearch
 import com.sreekar.metrodost.data.PresetRouteRepository
 import com.sreekar.metrodost.data.SetupRepository
 import com.sreekar.metrodost.data.ThemeRepository
+import com.sreekar.metrodost.data.TransferGuideRepository
 import com.sreekar.metrodost.trip.TripAlerter
 import com.sreekar.metrodost.trip.TripManager
 import java.io.File
@@ -36,6 +38,8 @@ class App : Application() {
         private set
     lateinit var tripAlerter: TripAlerter
         private set
+    lateinit var transferGuides: TransferGuideRepository
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -46,7 +50,8 @@ class App : Application() {
         placeSearch = AndroidPlaceSearch(this)
         locationSource = FusedLocationSource(this)
         tripManager = TripManager(this, eventLog)
-        tripAlerter = TripAlerter(this) { themeRepository.mode.value }
+        transferGuides = LocalTransferGuideRepository(this)
+        tripAlerter = TripAlerter(this, { themeRepository.mode.value }, transferGuides)
         stationBubble = StationBubble(this, { themeRepository.mode.value }, presetRoutes, tripManager, eventLog)
     }
 }

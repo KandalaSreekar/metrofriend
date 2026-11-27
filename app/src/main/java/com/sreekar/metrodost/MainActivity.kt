@@ -21,6 +21,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sreekar.metrodost.data.PresetRoute
 import com.sreekar.metrodost.data.ThemeMode
 import com.sreekar.metrodost.stations.RoutePlanner
+import com.sreekar.metrodost.stations.TransferKey
+import com.sreekar.metrodost.ui.guide.GuideEditorScreen
 import com.sreekar.metrodost.tracking.StationTracker
 import com.sreekar.metrodost.ui.log.TripLogScreen
 import com.sreekar.metrodost.ui.routes.EditRouteScreen
@@ -36,6 +38,7 @@ private sealed interface Screen {
     data class WhereTo(val fromStationId: String?) : Screen
     data object Setup : Screen
     data object Log : Screen
+    data class EditGuide(val key: TransferKey, val back: Screen) : Screen
 }
 
 class MainActivity : ComponentActivity() {
@@ -94,6 +97,7 @@ private fun Root(
     val setupDone by app.setupRepository.done.collectAsStateWithLifecycle()
     val presets by app.presetRoutes.presets.collectAsStateWithLifecycle()
     val trip by app.tripManager.state.collectAsStateWithLifecycle()
+    val guides by app.transferGuides.guides.collectAsStateWithLifecycle()
     var screen by remember { mutableStateOf<Screen>(Screen.Routes) }
     val context = LocalContext.current
     var setupComplete by remember { mutableStateOf(currentSetupState(context).complete) }
@@ -145,6 +149,9 @@ private fun Root(
                     screen = Screen.Routes
                 },
                 onBack = { screen = Screen.Routes },
+                guides = guides,
+                photoFile = app.transferGuides::photoFile,
+                onEditGuide = { screen = Screen.EditGuide(it, current) },
             )
             is Screen.WhereTo -> WhereToScreen(
                 initialFromId = current.fromStationId,
@@ -156,6 +163,14 @@ private fun Root(
                     screen = Screen.Routes
                 },
                 onBack = { screen = Screen.Routes },
+                guides = guides,
+                photoFile = app.transferGuides::photoFile,
+                onEditGuide = { screen = Screen.EditGuide(it, current) },
+            )
+            is Screen.EditGuide -> GuideEditorScreen(
+                key = current.key,
+                repository = app.transferGuides,
+                onBack = { screen = current.back },
             )
         }
     }

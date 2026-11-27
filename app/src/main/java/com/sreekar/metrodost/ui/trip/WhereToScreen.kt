@@ -41,7 +41,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrodost.R
+import com.sreekar.metrodost.data.GuideStep
 import com.sreekar.metrodost.data.LocationSource
+import com.sreekar.metrodost.stations.TransferKey
+import java.io.File
 import com.sreekar.metrodost.data.Place
 import com.sreekar.metrodost.data.PlaceSearch
 import com.sreekar.metrodost.stations.MetroRoute
@@ -70,6 +73,9 @@ fun WhereToScreen(
     tripActive: Boolean,
     onStart: (MetroRoute) -> Unit,
     onBack: () -> Unit,
+    guides: Map<String, List<GuideStep>> = emptyMap(),
+    photoFile: (String) -> File = { File(it) },
+    onEditGuide: ((TransferKey) -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     var from by remember(initialFromId) { mutableStateOf(initialFromId?.let(MetroStations::byId)) }
@@ -160,6 +166,9 @@ fun WhereToScreen(
                     tripActive = tripActive,
                     onChange = { destination = null },
                     onStart = onStart,
+                    guides = guides,
+                    photoFile = photoFile,
+                    onEditGuide = onEditGuide,
                 )
             }
         }
@@ -248,6 +257,9 @@ private fun DestinationDetails(
     tripActive: Boolean,
     onChange: () -> Unit,
     onStart: (MetroRoute) -> Unit,
+    guides: Map<String, List<GuideStep>>,
+    photoFile: (String) -> File,
+    onEditGuide: ((TransferKey) -> Unit)?,
 ) {
     val route = from?.let { RoutePlanner.plan(it.id, destination.station.id) }
     Column(Modifier.padding(16.dp)) {
@@ -268,7 +280,7 @@ private fun DestinationDetails(
             route != null -> {
                 Text(routeSummary(route), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(12.dp))
-                RoutePreview(route)
+                RoutePreview(route, guides = guides, photoFile = photoFile, onEditGuide = onEditGuide)
                 Spacer(Modifier.height(24.dp))
                 Button(onClick = { onStart(route) }, enabled = !tripActive, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.where_to_start))

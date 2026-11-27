@@ -2,8 +2,15 @@ package com.sreekar.metrodost.trip
 
 import com.sreekar.metrodost.stations.MetroRoute
 import com.sreekar.metrodost.stations.MetroStation
+import com.sreekar.metrodost.stations.TransferKey
+import com.sreekar.metrodost.stations.transferAfter
 
-data class TripAlert(val alertAtIndex: Int, val station: MetroStation, val detail: String) {
+data class TripAlert(
+    val alertAtIndex: Int,
+    val station: MetroStation,
+    val detail: String,
+    val transfer: TransferKey? = null,
+) {
     val title: String get() = "Next station: ${station.name}"
     val message: String get() = "$title. $detail"
 }
@@ -76,7 +83,7 @@ class TripProgress(val route: MetroRoute, private val matchRadiusMeters: Double 
                 val nextLeg = route.legs[i + 1]
                 "Change to the ${nextLeg.line.displayName} towards ${nextLeg.towards.name}."
             }
-            TripAlert(alertAtIndex = endIndex - 1, station = target, detail = detail)
+            TripAlert(alertAtIndex = endIndex - 1, station = target, detail = detail, transfer = route.transferAfter(i))
         }
     }
 

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,9 +27,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrodost.R
+import com.sreekar.metrodost.data.GuideStep
 import com.sreekar.metrodost.stations.MetroLine
 import com.sreekar.metrodost.stations.MetroRoute
 import com.sreekar.metrodost.stations.MetroStation
+import com.sreekar.metrodost.stations.TransferKey
+import com.sreekar.metrodost.stations.transferAfter
+import com.sreekar.metrodost.ui.guide.GuideStepsList
+import java.io.File
 
 @Composable
 fun LineChip(line: MetroLine) {
@@ -71,7 +77,13 @@ fun routeSummary(route: MetroRoute): String {
 }
 
 @Composable
-fun RoutePreview(route: MetroRoute, modifier: Modifier = Modifier) {
+fun RoutePreview(
+    route: MetroRoute,
+    modifier: Modifier = Modifier,
+    guides: Map<String, List<GuideStep>> = emptyMap(),
+    photoFile: (String) -> File = { File(it) },
+    onEditGuide: ((TransferKey) -> Unit)? = null,
+) {
     Column(modifier) {
         route.legs.forEachIndexed { index, leg ->
             if (index > 0) {
@@ -79,8 +91,21 @@ fun RoutePreview(route: MetroRoute, modifier: Modifier = Modifier) {
                     stringResource(R.string.route_change_at, leg.from.name),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(vertical = 8.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                 )
+                route.transferAfter(index - 1)?.let { key ->
+                    val steps = guides[key.id].orEmpty()
+                    if (steps.isNotEmpty()) {
+                        GuideStepsList(steps, photoFile, Modifier.padding(vertical = 8.dp))
+                    }
+                    if (onEditGuide != null) {
+                        TextButton(onClick = { onEditGuide(key) }) {
+                            Text(stringResource(if (steps.isEmpty()) R.string.guide_add_steps else R.string.guide_edit_steps))
+                        }
+                    } else {
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
             }
             Row(Modifier.height(IntrinsicSize.Min)) {
                 Box(

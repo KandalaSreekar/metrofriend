@@ -18,13 +18,18 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.sreekar.metrodost.bubble.ComposeOverlay
 import com.sreekar.metrodost.data.ThemeMode
+import com.sreekar.metrodost.data.TransferGuideRepository
 import com.sreekar.metrodost.tracking.TrackingPermissions
 import com.sreekar.metrodost.ui.theme.AppTheme
 import com.sreekar.metrodost.ui.trip.TripAlertOverlay
 import java.io.File
 import java.util.Locale
 
-class TripAlerter(context: Context, private val themeMode: () -> ThemeMode) {
+class TripAlerter(
+    context: Context,
+    private val themeMode: () -> ThemeMode,
+    private val guides: TransferGuideRepository,
+) {
     private val appContext = context.applicationContext
     private val audioManager = appContext.getSystemService(AudioManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
@@ -57,7 +62,13 @@ class TripAlerter(context: Context, private val themeMode: () -> ThemeMode) {
         if (TrackingPermissions.canDrawOverlays(appContext)) {
             overlay.show {
                 AppTheme(themeMode()) {
-                    TripAlertOverlay(title = alert.title, detail = alert.detail, onOk = ::release)
+                    TripAlertOverlay(
+                        title = alert.title,
+                        detail = alert.detail,
+                        onOk = ::release,
+                        steps = alert.transfer?.let(guides::steps).orEmpty(),
+                        photoFile = guides::photoFile,
+                    )
                 }
             }
         }

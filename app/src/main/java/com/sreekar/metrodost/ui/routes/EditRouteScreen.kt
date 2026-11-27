@@ -37,7 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrodost.R
+import com.sreekar.metrodost.data.GuideStep
 import com.sreekar.metrodost.data.PresetRoute
+import com.sreekar.metrodost.stations.TransferKey
+import java.io.File
 import com.sreekar.metrodost.stations.MetroStation
 import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.stations.RoutePlanner
@@ -59,6 +62,9 @@ fun EditRouteScreen(
     onSave: (PresetRoute) -> Unit,
     onDelete: (PresetRoute) -> Unit,
     onBack: () -> Unit,
+    guides: Map<String, List<GuideStep>> = emptyMap(),
+    photoFile: (String) -> File = { File(it) },
+    onEditGuide: ((TransferKey) -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
@@ -125,7 +131,7 @@ fun EditRouteScreen(
                 Spacer(Modifier.height(24.dp))
                 Text(routeSummary(route), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(12.dp))
-                RoutePreview(route)
+                RoutePreview(route, guides = guides, photoFile = photoFile, onEditGuide = onEditGuide)
             }
             Spacer(Modifier.height(24.dp))
             Button(

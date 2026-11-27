@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -28,41 +31,59 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrodost.R
+import com.sreekar.metrodost.data.GuideStep
+import com.sreekar.metrodost.ui.guide.GuideStepsList
+import java.io.File
 
 @Composable
-fun TripAlertOverlay(title: String, detail: String, onOk: () -> Unit) {
+fun TripAlertOverlay(
+    title: String,
+    detail: String,
+    onOk: () -> Unit,
+    steps: List<GuideStep> = emptyList(),
+    photoFile: (String) -> File = { File(it) },
+) {
     val colors = MaterialTheme.colorScheme
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
     ) {
         Card(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            modifier = Modifier.fillMaxWidth().systemBarsPadding().padding(24.dp),
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
         ) {
-            Column(Modifier.padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Surface(shape = CircleShape, color = colors.primary, modifier = Modifier.size(72.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            painterResource(R.drawable.ic_metro),
-                            contentDescription = null,
-                            tint = colors.onPrimary,
-                            modifier = Modifier.size(width = 28.dp, height = 38.dp),
-                        )
+            Column(Modifier.padding(28.dp)) {
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Surface(shape = CircleShape, color = colors.primary, modifier = Modifier.size(72.dp)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painterResource(R.drawable.ic_metro),
+                                contentDescription = null,
+                                tint = colors.onPrimary,
+                                modifier = Modifier.size(width = 28.dp, height = 38.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(20.dp))
+                    Text(stringResource(R.string.trip_alert_label), style = MaterialTheme.typography.labelLarge, color = colors.primary)
+                    Spacer(Modifier.height(8.dp))
+                    Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        detail,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    if (steps.isNotEmpty()) {
+                        Spacer(Modifier.height(20.dp))
+                        GuideStepsList(steps, photoFile, Modifier.fillMaxWidth())
                     }
                 }
-                Spacer(Modifier.height(20.dp))
-                Text(stringResource(R.string.trip_alert_label), style = MaterialTheme.typography.labelLarge, color = colors.primary)
-                Spacer(Modifier.height(8.dp))
-                Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    detail,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
                 Spacer(Modifier.height(24.dp))
                 Button(onClick = onOk, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Text(stringResource(R.string.trip_alert_ok), style = MaterialTheme.typography.titleMedium)
