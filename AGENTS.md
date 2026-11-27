@@ -17,11 +17,11 @@ Android app (Kotlin, Jetpack Compose, Material 3). POC for MetroDost, an app tha
 - Location features (later): request location only when the user first uses a feature that needs it, never at install. Ask for background location only if a feature cannot work without it.
 
 ## Workflow
-1. Work on a branch, never directly on `main`.
+1. Work and commit directly on `main`. This is a solo project: do not create branches or PRs unless asked.
 2. Before finishing, run: `./gradlew lintDebug testDebugUnitTest assembleDebug` and fix failures.
 3. Verify on the device (T3 Code device panel or adb):
    - Install: `./gradlew installDebug` (debug app id is `com.sreekar.metrodost.debug`)
    - Launch: `adb shell monkey -p com.sreekar.metrodost.debug 1`
    - Screenshot and check the UI you changed.
    - After every install, check `adb logcat -d -s AndroidRuntime:E` for crashes.
-4. Open a PR. CI (`.github/workflows/ci.yml`) must be green. Merging to `main` ships to Play internal testing automatically.
+4. Commit on `main`. When the repo has a GitHub remote, each push to `main` runs CI (`ci.yml`) and `release.yml` ships a build to Play internal testing.
