@@ -48,7 +48,6 @@ fun StationPickerDialog(
     onDismiss: () -> Unit,
     choices: List<MetroStation> = MetroStations.all,
 ) {
-    var query by remember { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold(
             topBar = {
@@ -62,25 +61,35 @@ fun StationPickerDialog(
                 )
             },
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                    placeholder = { Text(stringResource(R.string.station_search_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            StationSearchList(onPick, Modifier.fillMaxSize().padding(padding), choices)
+        }
+    }
+}
+
+@Composable
+fun StationSearchList(
+    onPick: (MetroStation) -> Unit,
+    modifier: Modifier = Modifier,
+    choices: List<MetroStation> = MetroStations.all,
+) {
+    var query by remember { mutableStateOf("") }
+    Column(modifier) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            placeholder = { Text(stringResource(R.string.station_search_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        LazyColumn {
+            items(matchingStations(query, choices), key = { it.id }) { station ->
+                ListItem(
+                    headlineContent = { Text(station.name) },
+                    supportingContent = { Text(station.lines.joinToString(" · ") { it.displayName }) },
+                    leadingContent = { StationLineDots(station) },
+                    modifier = Modifier.clickable { onPick(station) },
                 )
-                LazyColumn {
-                    items(matchingStations(query, choices), key = { it.id }) { station ->
-                        ListItem(
-                            headlineContent = { Text(station.name) },
-                            supportingContent = { Text(station.lines.joinToString(" · ") { it.displayName }) },
-                            leadingContent = { StationLineDots(station) },
-                            modifier = Modifier.clickable { onPick(station) },
-                        )
-                    }
-                }
             }
         }
     }

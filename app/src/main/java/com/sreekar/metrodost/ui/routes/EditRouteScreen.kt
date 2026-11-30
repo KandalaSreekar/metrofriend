@@ -57,7 +57,7 @@ import com.sreekar.metrodost.stations.RoutePlanner
 import com.sreekar.metrodost.ui.map.MetroMap
 import com.sreekar.metrodost.ui.station.RoutePreview
 import com.sreekar.metrodost.ui.station.StationLineDots
-import com.sreekar.metrodost.ui.station.StationPickerDialog
+import com.sreekar.metrodost.ui.station.StationSearchList
 import com.sreekar.metrodost.ui.station.routeSummary
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -115,17 +115,31 @@ fun EditRouteScreen(
         }
     }
 
+    val formScroll = rememberScrollState()
+    BackHandler(enabled = picking != null) { picking = null }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (existing == null) R.string.edit_route_new else R.string.edit_route_edit)) },
+                title = {
+                    Text(
+                        stringResource(
+                            when (picking) {
+                                Picking.FROM -> R.string.edit_route_from
+                                Picking.TO -> R.string.edit_route_to
+                                Picking.REMINDER -> R.string.reminder_station
+                                null -> if (existing == null) R.string.edit_route_new else R.string.edit_route_edit
+                            },
+                        ),
+                    )
+                },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = { if (picking != null) picking = null else onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
-                    if (existing != null) {
+                    if (existing != null && picking == null) {
                         IconButton(onClick = { onDelete(existing) }) {
                             Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.edit_route_delete))
                         }
@@ -146,11 +160,26 @@ fun EditRouteScreen(
             from = from,
             to = to,
         )
+        val which = picking
+        if (which != null) {
+            StationSearchList(
+                onPick = {
+                    when (which) {
+                        Picking.FROM -> from = it
+                        Picking.TO -> to = it
+                        Picking.REMINDER -> reminderStation = it
+                    }
+                    picking = null
+                },
+                choices = if (which == Picking.REMINDER) stopChoices else MetroStations.all,
+                modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp),
+            )
+        } else {
         Column(
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(formScroll)
                 .padding(16.dp),
         ) {
             OutlinedTextField(
@@ -258,28 +287,7 @@ fun EditRouteScreen(
             }
         }
         }
-    }
-
-    picking?.let { which ->
-        StationPickerDialog(
-            title = stringResource(
-                when (which) {
-                    Picking.FROM -> R.string.edit_route_from
-                    Picking.TO -> R.string.edit_route_to
-                    Picking.REMINDER -> R.string.reminder_station
-                },
-            ),
-            onPick = {
-                when (which) {
-                    Picking.FROM -> from = it
-                    Picking.TO -> to = it
-                    Picking.REMINDER -> reminderStation = it
-                }
-                picking = null
-            },
-            onDismiss = { picking = null },
-            choices = if (which == Picking.REMINDER) stopChoices else MetroStations.all,
-        )
+        }
     }
 
     if (pickingTime) {
