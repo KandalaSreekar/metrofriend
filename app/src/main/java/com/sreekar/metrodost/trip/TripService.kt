@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.google.android.gms.location.LocationCallback
@@ -130,7 +131,7 @@ class TripService : Service() {
             val next = it.next?.name ?: it.route.to.name
             resources.getQuantityString(R.plurals.trip_notification_text, it.stopsLeft, next, it.stopsLeft)
         }
-        return NotificationCompat.Builder(this, CHANNEL_PROGRESS)
+        val builder = NotificationCompat.Builder(this, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_metro)
             .setContentTitle(title)
             .setContentText(text)
@@ -139,7 +140,32 @@ class TripService : Service() {
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
             .setContentIntent(openAppIntent())
             .addAction(0, getString(R.string.trip_end), endIntent())
-            .build()
+        if (state != null) {
+            val strip = TripStrip.of(state.route, state.current)
+            builder.setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setCustomContentView(stripView(R.layout.notification_trip, strip, state, title, text))
+                .setCustomBigContentView(stripView(R.layout.notification_trip_expanded, strip, state, title, text))
+        }
+        return builder.build()
+    }
+
+    private fun stripView(layout: Int, strip: TripStrip, state: TripState, title: String, text: String?): RemoteViews {
+        val density = resources.displayMetrics.density
+        val bitmap = TripStripRenderer.render(
+            this,
+            strip,
+            widthPx = resources.displayMetrics.widthPixels - (STRIP_SIDE_MARGIN_DP * density).toInt(),
+            heightPx = (STRIP_HEIGHT_DP * density).toInt(),
+        )
+        return RemoteViews(packageName, layout).apply {
+            setImageViewBitmap(R.id.trip_strip, bitmap)
+            setTextViewText(R.id.trip_next, text)
+            if (layout == R.layout.notification_trip_expanded) {
+                setTextViewText(R.id.trip_title, title)
+                setTextViewText(R.id.trip_from, state.route.from.name)
+                setTextViewText(R.id.trip_to, state.route.to.name)
+            }
+        }
     }
 
     private fun alertNotification(title: String, text: String): Notification =
@@ -186,5 +212,7 @@ class TripService : Service() {
         private const val ALERT_NOTIFICATION_ID = 11
         private const val UPDATE_INTERVAL_MS = 5_000L
         private const val MIN_UPDATE_INTERVAL_MS = 2_000L
+        private const val STRIP_SIDE_MARGIN_DP = 96
+        private const val STRIP_HEIGHT_DP = 22
     }
 }
