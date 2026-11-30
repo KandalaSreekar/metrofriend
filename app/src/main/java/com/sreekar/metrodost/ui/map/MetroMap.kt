@@ -40,11 +40,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +68,7 @@ private data class MapColors(
     val labelBackground: Color,
     val from: Color,
     val to: Color,
+    val arrow: Color,
 )
 
 @Composable
@@ -114,6 +117,7 @@ fun MetroMap(
         labelBackground = scheme.surface.copy(alpha = 0.85f),
         from = scheme.primary,
         to = scheme.tertiary,
+        arrow = if (scheme.surface.luminance() < 0.5f) Color.White else Color.Black,
     )
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = colors.label)
     val textMeasurer = rememberTextMeasurer(cacheSize = 96)
@@ -159,16 +163,22 @@ fun MetroMap(
                 val toScreenPoint = { point: Offset -> (transform.toScreen(point) - screenCenter) * zoom + screenCenter + pan }
                 val toScreen = { station: MetroStation -> toScreenPoint(MetroMapGeometry.position(station)) }
                 drawNetwork(toScreen, dimmed = route != null, colors)
-                if (route != null) drawRoute(route, toScreenPoint, progress.value, colors)
-                drawMarkers(from, to, toScreen, fromMarker.value, toMarker.value, pulse, colors)
-                drawLabels(
+                val lit = route?.let { drawRoute(it, toScreenPoint, progress.value, colors) }.orEmpty()
+                val labels = placeLabels(
                     stations = labelledStations(route, from, to, zoom >= LABEL_ALL_ZOOM),
                     toScreen = toScreen,
                     textMeasurer = textMeasurer,
                     style = labelStyle,
                     emphasis = setOfNotNull(from, to),
-                    colors = colors,
                 )
+                drawDirectionArrows(
+                    points = lit,
+                    color = colors.arrow,
+                    blockedAreas = labels.map { it.box },
+                    blockedPoints = route?.path?.filter { it in MetroMapGeometry.interchanges }?.map(toScreen).orEmpty(),
+                )
+                drawMarkers(from, to, toScreen, fromMarker.value, toMarker.value, pulse, colors)
+                labels.forEach { drawLabel(it, colors) }
             }
         }
         Text(
@@ -218,10 +228,11 @@ private fun DrawScope.drawNetwork(toScreen: (MetroStation) -> Offset, dimmed: Bo
     }
 }
 
-private fun DrawScope.drawRoute(route: MetroRoute, toScreen: (Offset) -> Offset, progress: Float, colors: MapColors) {
+private fun DrawScope.drawRoute(route: MetroRoute, toScreen: (Offset) -> Offset, progress: Float, colors: MapColors): List<Offset> {
     val legPoints = route.legs.map { leg -> leg.stations.map(MetroMapGeometry::position) }
     val legLengths = legPoints.map(MetroMapGeometry::length)
     var remaining = legLengths.sum() * progress
+    val lit = mutableListOf<Offset>()
     route.legs.forEachIndexed { index, leg ->
         val visible = remaining.coerceIn(0f, legLengths[index])
         remaining -= legLengths[index]
@@ -229,17 +240,67 @@ private fun DrawScope.drawRoute(route: MetroRoute, toScreen: (Offset) -> Offset,
         val points = MetroMapGeometry.trim(legPoints[index], visible).map(toScreen)
         polyline(points, colors.station, 11.dp.toPx())
         polyline(points, Color(leg.line.color), 7.dp.toPx())
+        lit += if (lit.isEmpty()) points else points.drop(1)
         var travelled = 0f
         legPoints[index].forEachIndexed { i, position ->
             if (i > 0) travelled += (position - legPoints[index][i - 1]).getDistance()
             if (travelled <= visible) drawCircle(colors.station, 2.dp.toPx(), toScreen(position))
         }
     }
-    if (progress <= 0f) return
+    if (progress <= 0f) return emptyList()
     route.legs.drop(1).forEach { leg ->
         val point = toScreen(MetroMapGeometry.position(leg.from))
         drawCircle(colors.station, 7.dp.toPx(), point)
         drawCircle(colors.outline, 7.dp.toPx(), point, style = Stroke(2.5.dp.toPx()))
+    }
+    return lit
+}
+
+private fun DrawScope.drawDirectionArrows(
+    points: List<Offset>,
+    color: Color,
+    blockedAreas: List<Rect>,
+    blockedPoints: List<Offset>,
+) {
+    if (points.size < 2) return
+    val spacing = 64.dp.toPx()
+    val clearance = 14.dp.toPx()
+    val arm = 4.5.dp.toPx()
+    val tail = 11.dp.toPx()
+    val stroke = 2.5.dp.toPx()
+    val step = 3.dp.toPx()
+    val margin = 3.dp.toPx()
+    val pointClearance = 12.dp.toPx()
+    val total = points.zipWithNext { a, b -> (b - a).getDistance() }.sum()
+    var target = clearance + tail
+    var walked = 0f
+    for ((a, b) in points.zipWithNext()) {
+        val segment = (b - a).getDistance()
+        if (segment == 0f) continue
+        val direction = (b - a) / segment
+        while (target <= walked + segment && target <= total - clearance) {
+            val tip = a + direction * (target - walked)
+            val back = direction * arm
+            val side = Offset(-direction.y, direction.x) * arm
+            val shape = listOf(tip, tip - direction * tail, tip - back + side, tip - back - side)
+            val bounds = Rect(
+                shape.minOf { it.x } - margin,
+                shape.minOf { it.y } - margin,
+                shape.maxOf { it.x } + margin,
+                shape.maxOf { it.y } + margin,
+            )
+            val blocked = blockedAreas.any { it.overlaps(bounds) } ||
+                blockedPoints.any { point -> shape.any { (it - point).getDistance() < pointClearance } }
+            if (blocked) {
+                target += step
+                continue
+            }
+            drawLine(color, tip - direction * tail, tip, strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(color, tip, tip - back + side, strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(color, tip, tip - back - side, strokeWidth = stroke, cap = StrokeCap.Round)
+            target += spacing
+        }
+        walked += segment
     }
 }
 
@@ -270,18 +331,19 @@ private fun DrawScope.drawMarkers(
     }
 }
 
-private fun DrawScope.drawLabels(
+private class PlacedLabel(val layout: TextLayoutResult, val box: Rect, val textOrigin: Offset)
+
+private fun DrawScope.placeLabels(
     stations: List<MetroStation>,
     toScreen: (MetroStation) -> Offset,
     textMeasurer: TextMeasurer,
     style: TextStyle,
     emphasis: Set<MetroStation>,
-    colors: MapColors,
-) {
+): List<PlacedLabel> {
     val gap = 10.dp.toPx()
     val padX = 4.dp.toPx()
     val padY = 1.dp.toPx()
-    val placed = mutableListOf<Rect>()
+    val placed = mutableListOf<PlacedLabel>()
     stations.forEach { station ->
         val point = toScreen(station)
         if (point.x < 0 || point.y < 0 || point.x > size.width || point.y > size.height) return@forEach
@@ -295,10 +357,14 @@ private fun DrawScope.drawLabels(
         val box = listOf(point.x + gap, point.x - gap - width)
             .map { x -> Rect(x - padX, y - padY, x + width + padX, y + height + padY) }
             .filter { it.left >= 0f && it.right <= size.width }
-            .firstOrNull { candidate -> placed.none { it.overlaps(candidate) } }
+            .firstOrNull { candidate -> placed.none { it.box.overlaps(candidate) } }
             ?: return@forEach
-        placed += box
-        drawRoundRect(colors.labelBackground, topLeft = box.topLeft, size = box.size, cornerRadius = CornerRadius(4.dp.toPx()))
-        drawText(layout, topLeft = Offset(box.left + padX, box.top + padY))
+        placed += PlacedLabel(layout, box, Offset(box.left + padX, box.top + padY))
     }
+    return placed
+}
+
+private fun DrawScope.drawLabel(label: PlacedLabel, colors: MapColors) {
+    drawRoundRect(colors.labelBackground, topLeft = label.box.topLeft, size = label.box.size, cornerRadius = CornerRadius(4.dp.toPx()))
+    drawText(label.layout, topLeft = label.textOrigin)
 }
