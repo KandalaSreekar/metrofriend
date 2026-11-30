@@ -13,6 +13,9 @@ data class TransferKey(
     val fromTowards: MetroStation get() = MetroStations.require(fromTowardsId)
     val toTowards: MetroStation get() = MetroStations.require(toTowardsId)
 
+    val description: String
+        get() = "${station.name}, ${fromLine.displayName} towards ${fromTowards.name} to ${toLine.displayName} towards ${toTowards.name}"
+
     companion object {
         fun parse(id: String): TransferKey? {
             val parts = id.split('/')

@@ -18,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sreekar.metrodost.data.GuideStep
 import com.sreekar.metrodost.data.PresetRoute
+import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.data.ThemeMode
 import com.sreekar.metrodost.stations.RoutePlanner
 import com.sreekar.metrodost.stations.TransferKey
@@ -156,10 +158,12 @@ private fun Root(
                 existing = current.preset,
                 onSave = {
                     app.presetRoutes.save(it)
+                    app.eventLog.add("ROUTE", "Route '${it.name}' saved: ${it.logSummary()}.")
                     screen = Screen.Routes
                 },
                 onDelete = {
                     app.presetRoutes.delete(it.id)
+                    app.eventLog.add("ROUTE", "Route '${it.name}' deleted.")
                     screen = Screen.Routes
                 },
                 onBack = { screen = Screen.Routes },
@@ -181,11 +185,32 @@ private fun Root(
                 photoFile = app.transferGuides::photoFile,
                 onEditGuide = { screen = Screen.EditGuide(it, current) },
             )
-            is Screen.EditGuide -> GuideEditorScreen(
-                key = current.key,
-                repository = app.transferGuides,
-                onBack = { screen = current.back },
-            )
+            is Screen.EditGuide -> {
+                LaunchedEffect(current.key) {
+                    app.eventLog.add("GUIDE", "Guide opened for ${current.key.description}: ${app.transferGuides.steps(current.key).logSummary()}.")
+                }
+                GuideEditorScreen(
+                    key = current.key,
+                    repository = app.transferGuides,
+                    onBack = {
+                        app.eventLog.add("GUIDE", "Guide closed for ${current.key.description}: ${app.transferGuides.steps(current.key).logSummary()}.")
+                        screen = current.back
+                    },
+                )
+            }
         }
     }
 }
+
+private fun PresetRoute.logSummary(): String {
+    val from = MetroStations.byId(fromStationId)?.name ?: fromStationId
+    val to = MetroStations.byId(toStationId)?.name ?: toStationId
+    val reminderText = reminder?.let { r ->
+        val at = MetroStations.byId(r.stationId)?.name ?: r.stationId
+        ", reminder at $at" + if (r.phone != null) " with a Call button" else ""
+    }.orEmpty()
+    return "$from to $to at $departure$reminderText"
+}
+
+private fun List<GuideStep>.logSummary(): String =
+    "$size steps, ${count { it.photo != null }} photos"

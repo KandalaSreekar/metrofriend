@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -39,7 +40,11 @@ class TripAlerter(
     private val audioManager = appContext.getSystemService(AudioManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private val overlay = ComposeOverlay(appContext)
-    private val releaseRunnable = Runnable { release() }
+    private val releaseRunnable = Runnable {
+        log.add("TRIP", "Alert closed by itself after ${secondsSinceAlert()} s with no tap.")
+        release()
+    }
+    private var alertShownAt = 0L
     private val alarmAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ALARM)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -64,6 +69,7 @@ class TripAlerter(
         release()
         hasFocus = audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         vibrate()
+        alertShownAt = SystemClock.elapsedRealtime()
         playTone { speak(alert.message) }
         if (TrackingPermissions.canDrawOverlays(appContext)) {
             val steps = alert.transfer?.let(guides::steps).orEmpty()
@@ -73,12 +79,20 @@ class TripAlerter(
                     TripAlertOverlay(
                         title = alert.title,
                         detail = alert.detail,
-                        onOk = ::release,
+                        onOk = {
+                            log.add("TRIP", "Alert closed: OK tapped after ${secondsSinceAlert()} s.")
+                            release()
+                        },
                         steps = steps,
                         photoFile = guides::photoFile,
                         callNumber = alert.call,
                         onCall = ::dial,
-                        onAddGuide = emptyGuide?.let { key -> { openGuide(key) } },
+                        onAddGuide = emptyGuide?.let { key ->
+                            {
+                                log.add("TRIP", "Add steps tapped after ${secondsSinceAlert()} s for ${key.description}.")
+                                openGuide(key)
+                            }
+                        },
                     )
                 }
             }
@@ -87,14 +101,16 @@ class TripAlerter(
     }
 
     private fun dial(number: String) {
+        log.add("TRIP", "Call button tapped after ${secondsSinceAlert()} s.")
         release()
-        log.add("TRIP", "Call button tapped.")
         runCatching {
             appContext.startActivity(
                 Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         }
     }
+
+    private fun secondsSinceAlert(): Long = (SystemClock.elapsedRealtime() - alertShownAt) / 1000
 
     private fun openGuide(key: TransferKey) {
         release()

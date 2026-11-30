@@ -50,6 +50,7 @@ class StationBubble(
     private val dismissed = mutableMapOf<String, String>()
 
     private var station: MetroStation? = null
+    private var cardOpened = false
     private var appInForeground = false
     private var bubble: View? = null
     private var target: FrameLayout? = null
@@ -70,6 +71,7 @@ class StationBubble(
         }
         log.add("BUBBLE", "Bubble shown for ${station.name}.")
         this.station = station
+        cardOpened = false
         if (card.isShowing) {
             closeCard()
             openCard()
@@ -80,7 +82,14 @@ class StationBubble(
 
     fun leave(stationId: String) {
         dismissed.remove(stationId)
-        if (station?.id == stationId) removeAll()
+        val current = station
+        if (current?.id == stationId) {
+            log.add(
+                "BUBBLE",
+                "Bubble removed: you left ${current.name}" + if (cardOpened) "." else " without opening it.",
+            )
+            removeAll()
+        }
     }
 
     fun hideAll() {
@@ -275,6 +284,7 @@ class StationBubble(
         val current = station ?: return
         if (card.isShowing) return
         bubble?.visibility = View.GONE
+        cardOpened = true
         val suggestion = PresetSuggestion.suggest(presets.presets.value, current.id, LocalTime.now(MetroHours.ZONE))
         val suggestedRoute = suggestion?.let { RoutePlanner.plan(it.fromStationId, it.toStationId) }
         log.add(
@@ -291,7 +301,10 @@ class StationBubble(
                     onStartSuggestion = { suggestion?.let(::startPreset) },
                     onSomewhereElse = { openWhereTo(current) },
                     onNotTakingMetro = ::dismiss,
-                    onClose = ::closeCard,
+                    onClose = {
+                        log.add("BUBBLE", "Card closed at ${current.name} with no choice.")
+                        closeCard()
+                    },
                 )
             }
         }
