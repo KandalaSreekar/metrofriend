@@ -54,6 +54,7 @@ import java.io.File
 import com.sreekar.metrodost.stations.MetroStation
 import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.stations.RoutePlanner
+import com.sreekar.metrodost.ui.map.MetroMap
 import com.sreekar.metrodost.ui.station.RoutePreview
 import com.sreekar.metrodost.ui.station.StationLineDots
 import com.sreekar.metrodost.ui.station.StationPickerDialog
@@ -137,7 +138,18 @@ fun EditRouteScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .imePadding()
+                .imePadding(),
+        ) {
+        MetroMap(
+            Modifier.fillMaxWidth().height(240.dp).padding(horizontal = 16.dp),
+            route = route,
+            from = from,
+            to = to,
+        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
@@ -244,6 +256,7 @@ fun EditRouteScreen(
             ) {
                 Text(stringResource(R.string.edit_route_save))
             }
+        }
         }
     }
 

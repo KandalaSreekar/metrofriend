@@ -46,6 +46,7 @@ import com.sreekar.metrodost.stations.RoutePlanner
 import com.sreekar.metrodost.stations.TransferKey
 import com.sreekar.metrodost.stations.transferKeys
 import com.sreekar.metrodost.trip.TripState
+import com.sreekar.metrodost.ui.map.MetroMap
 import com.sreekar.metrodost.ui.station.routeSummary
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -70,7 +71,7 @@ fun RoutesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.routes_title)) },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     TextButton(onClick = onOpenLog) { Text(stringResource(R.string.routes_log)) }
                     TextButton(onClick = onToggleTheme) {
@@ -95,9 +96,15 @@ fun RoutesScreen(
             )
         },
     ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+        MetroMap(
+            Modifier.fillMaxWidth().height(300.dp).padding(horizontal = 16.dp),
+            route = trip?.route,
+            interactive = true,
+        )
         LazyColumn(
-            Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!setupComplete) {
@@ -126,6 +133,7 @@ fun RoutesScreen(
             items(presets, key = { it.id }) { preset ->
                 PresetCard(preset, tripActive = trip != null, onEdit = { onEdit(preset) }, onStart = { onStart(preset) })
             }
+        }
         }
     }
 }
