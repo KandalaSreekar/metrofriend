@@ -28,10 +28,11 @@ object TripStripRenderer {
         val left = trainRadius + density
         val right = widthPx - trainRadius - density
         val total = strip.total.coerceAtLeast(1)
-        fun x(stop: Int) = left + (right - left) * stop / total
-
         paint.strokeCap = Paint.Cap.ROUND
         paint.strokeWidth = 5 * density
+        val lineStart = paint.strokeWidth / 2
+        fun x(stop: Int) = left + (right - left) * stop / total
+        fun lineX(stop: Int) = if (stop == 0) lineStart else x(stop)
         var start = 0
         strip.legs.forEach { leg ->
             val end = start + leg.stops
@@ -39,11 +40,11 @@ object TripStripRenderer {
             val passedEnd = strip.position.coerceIn(start, end)
             if (passedEnd > start) {
                 paint.color = color
-                canvas.drawLine(x(start), centerY, x(passedEnd), centerY, paint)
+                canvas.drawLine(lineX(start), centerY, lineX(passedEnd), centerY, paint)
             }
             if (passedEnd < end) {
                 paint.color = withAlpha(color, REMAINING_ALPHA)
-                canvas.drawLine(x(passedEnd), centerY, x(end), centerY, paint)
+                canvas.drawLine(lineX(passedEnd), centerY, x(end), centerY, paint)
             }
             start = end
         }

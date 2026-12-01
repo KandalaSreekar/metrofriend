@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
+import android.text.format.DateFormat
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -23,12 +24,14 @@ import com.sreekar.metrodost.App
 import com.sreekar.metrodost.MainActivity
 import com.sreekar.metrodost.R
 import com.sreekar.metrodost.tracking.TrackingPermissions
+import java.util.Date
 import kotlin.math.roundToInt
 
 class TripService : Service() {
     private val app: App get() = application as App
     private val locationClient by lazy { LocationServices.getFusedLocationProviderClient(this) }
     private var tracking = false
+    private var pendingAlert: TripAlert? = null
 
     private val callback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -93,29 +96,31 @@ class TripService : Service() {
         val stops = app.tripManager.progress?.path?.lastIndex
         app.tripManager.apply(events)
         val notifications = getSystemService(NotificationManager::class.java)
+        if (events.any { it is TripEvent.Progress }) pendingAlert = null
         events.forEach { event ->
             when (event) {
                 is TripEvent.Alert -> {
                     app.eventLog.add("TRIP", "Alert: ${event.alert.message}")
                     app.tripAlerter.alert(event.alert)
-                    notifications.notify(ALERT_NOTIFICATION_ID, alertNotification(event.alert.title, event.alert.detail))
+                    pendingAlert = event.alert
                 }
                 is TripEvent.Arrived -> {
                     app.eventLog.add("STATION", "At ${event.destination.name}, stop $stops of $stops${missedText(event.missed)}$gps.")
                     app.eventLog.add("TRIP", "Arrived at ${event.destination.name}. Trip ended.")
                     app.stationBubble.quietAfterArrival(event.destination.id)
+                    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                     notifications.notify(
-                        ALERT_NOTIFICATION_ID,
-                        alertNotification(getString(R.string.trip_arrived_title, event.destination.name), getString(R.string.trip_arrived_body)),
+                        ARRIVED_NOTIFICATION_ID,
+                        arrivedNotification(getString(R.string.trip_arrived_title, event.destination.name), getString(R.string.trip_arrived_body)),
                     )
                     stopSelf()
+                    return
                 }
-                is TripEvent.Progress -> {
+                is TripEvent.Progress ->
                     app.eventLog.add("STATION", "At ${event.current.name}, stop ${event.index} of $stops${missedText(event.missed)}$gps.")
-                    notifications.notify(NOTIFICATION_ID, progressNotification())
-                }
             }
         }
+        notifications.notify(NOTIFICATION_ID, progressNotification())
     }
 
     private fun missedText(missed: Int): String = when {
@@ -127,9 +132,13 @@ class TripService : Service() {
     private fun progressNotification(): Notification {
         val state = app.tripManager.state.value
         val title = state?.let { getString(R.string.trip_notification_title, it.route.to.name) } ?: getString(R.string.trip_notification_starting)
-        val text = state?.let {
-            val next = it.next?.name ?: it.route.to.name
-            resources.getQuantityString(R.plurals.trip_notification_text, it.stopsLeft, next, it.stopsLeft)
+        val next = state?.let { it.next?.name ?: it.route.to.name }
+        val arrival = state?.let { DateFormat.getTimeFormat(this).format(Date(it.arrivalAtMillis)) }
+        val alert = pendingAlert
+        val text = when {
+            state == null -> null
+            alert != null -> alert.message
+            else -> getString(R.string.trip_notification_next, next, arrival)
         }
         val builder = NotificationCompat.Builder(this, CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_metro)
@@ -143,19 +152,36 @@ class TripService : Service() {
         if (state != null) {
             val strip = TripStrip.of(state.route, state.current)
             builder.setStyle(NotificationCompat.DecoratedCustomViewStyle())
-                .setCustomContentView(stripView(R.layout.notification_trip, strip, state, title, text))
-                .setCustomBigContentView(stripView(R.layout.notification_trip_expanded, strip, state, title, text))
+                .setCustomContentView(stripView(R.layout.notification_trip, strip, state, text, arrival))
+                .setCustomBigContentView(
+                    stripView(
+                        R.layout.notification_trip_expanded,
+                        strip,
+                        state,
+                        alert?.message ?: resources.getQuantityString(R.plurals.trip_notification_text, state.stopsLeft, next, state.stopsLeft),
+                        arrival,
+                        title,
+                    ),
+                )
         }
         return builder.build()
     }
 
-    private fun stripView(layout: Int, strip: TripStrip, state: TripState, title: String, text: String?): RemoteViews {
-        val density = resources.displayMetrics.density
+    private fun stripView(
+        layout: Int,
+        strip: TripStrip,
+        state: TripState,
+        text: String?,
+        arrival: String?,
+        title: String? = null,
+    ): RemoteViews {
+        val metrics = resources.displayMetrics
+        val viewWidth = metrics.widthPixels - STRIP_SIDE_MARGIN_DP * metrics.density
         val bitmap = TripStripRenderer.render(
             this,
             strip,
-            widthPx = resources.displayMetrics.widthPixels - (STRIP_SIDE_MARGIN_DP * density).toInt(),
-            heightPx = (STRIP_HEIGHT_DP * density).toInt(),
+            widthPx = metrics.widthPixels,
+            heightPx = (STRIP_HEIGHT_DP * metrics.density * metrics.widthPixels / viewWidth).toInt(),
         )
         return RemoteViews(packageName, layout).apply {
             setImageViewBitmap(R.id.trip_strip, bitmap)
@@ -163,12 +189,12 @@ class TripService : Service() {
             if (layout == R.layout.notification_trip_expanded) {
                 setTextViewText(R.id.trip_title, title)
                 setTextViewText(R.id.trip_from, state.route.from.name)
-                setTextViewText(R.id.trip_to, state.route.to.name)
+                setTextViewText(R.id.trip_to, getString(R.string.trip_notification_arrive, arrival))
             }
         }
     }
 
-    private fun alertNotification(title: String, text: String): Notification =
+    private fun arrivedNotification(title: String, text: String): Notification =
         NotificationCompat.Builder(this, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_metro)
             .setContentTitle(title)
@@ -209,7 +235,7 @@ class TripService : Service() {
         private const val CHANNEL_PROGRESS = "trip_progress"
         private const val CHANNEL_ALERTS = "trip_alerts"
         private const val NOTIFICATION_ID = 10
-        private const val ALERT_NOTIFICATION_ID = 11
+        private const val ARRIVED_NOTIFICATION_ID = 11
         private const val UPDATE_INTERVAL_MS = 5_000L
         private const val MIN_UPDATE_INTERVAL_MS = 2_000L
         private const val STRIP_SIDE_MARGIN_DP = 96

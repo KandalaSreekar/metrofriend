@@ -18,6 +18,7 @@ data class TripState(
     val current: MetroStation,
     val next: MetroStation?,
     val stopsLeft: Int,
+    val arrivalAtMillis: Long,
 )
 
 class TripManager(context: Context, private val log: EventLog) {
@@ -47,7 +48,7 @@ class TripManager(context: Context, private val log: EventLog) {
             putString(KEY_REMINDER_PHONE, reminder?.phone)
         }
         progress = trip
-        _state.value = TripState(route, route.from, trip.path.getOrNull(1), route.stops)
+        _state.value = TripState(route, route.from, trip.path.getOrNull(1), route.stops, arrivalAt(route, 0))
         ContextCompat.startForegroundService(appContext, Intent(appContext, TripService::class.java))
     }
 
@@ -77,12 +78,16 @@ class TripManager(context: Context, private val log: EventLog) {
         val trip = progress ?: return
         events.forEach { event ->
             when (event) {
-                is TripEvent.Progress -> _state.value = TripState(trip.route, event.current, event.next, event.stopsLeft)
+                is TripEvent.Progress -> _state.value =
+                    TripState(trip.route, event.current, event.next, event.stopsLeft, arrivalAt(trip.route, event.index))
                 is TripEvent.Arrived -> clear()
                 is TripEvent.Alert -> Unit
             }
         }
     }
+
+    private fun arrivalAt(route: MetroRoute, index: Int): Long =
+        System.currentTimeMillis() + TripEta.remainingSeconds(route, index) * 1000
 
     private fun clear() {
         prefs.edit { clear() }

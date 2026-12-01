@@ -131,6 +131,8 @@
     <string name="trip_active_label">Trip in progress</string>
     <string name="trip_notification_title">Trip to %1$s</string>
     <string name="trip_notification_starting">Starting trip</string>
+    <string name="trip_notification_next">Next: %1$s · Arrive about %2$s</string>
+    <string name="trip_notification_arrive">Arrive about %1$s</string>
     <string name="trip_end">End trip</string>
     <string name="trip_arrived_title">You have arrived at %1$s</string>
     <string name="trip_arrived_body">MetroDost ended the trip.</string>

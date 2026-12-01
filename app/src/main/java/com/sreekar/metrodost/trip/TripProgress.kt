@@ -61,9 +61,15 @@ class TripProgress(
         alerts.forEachIndexed { i, alert ->
             if (i in fired || alert.atStation) return@forEachIndexed
             if (reachedIndex !in alert.alertAtIndex - 1..alert.alertAtIndex) return@forEachIndexed
-            val previous = path[alert.alertAtIndex].distanceMetersTo(latitude, longitude)
-            val target = path[alert.alertAtIndex + 1].distanceMetersTo(latitude, longitude)
-            if (target > previous) return@forEachIndexed
+            val from = path[alert.alertAtIndex]
+            val to = path[alert.alertAtIndex + 1]
+            val previous = from.distanceMetersTo(latitude, longitude)
+            val target = to.distanceMetersTo(latitude, longitude)
+            val departed = reachedIndex == alert.alertAtIndex &&
+                alert.alertAtIndex > 0 &&
+                previous >= DEPARTURE_METERS &&
+                target < from.distanceMetersTo(to.latitude, to.longitude)
+            if (target > previous && !departed) return@forEachIndexed
             fired += i
             events += TripEvent.Alert(alert)
         }
@@ -131,5 +137,8 @@ class TripProgress(
         }
     }
 
-    companion object { const val MATCH_RADIUS_METERS = 250.0 }
+    companion object {
+        const val MATCH_RADIUS_METERS = 250.0
+        const val DEPARTURE_METERS = 200.0
+    }
 }
