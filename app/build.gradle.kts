@@ -18,7 +18,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode
-        versionName = "0.1.$appVersionCode"
+        versionName = property("appVersion") as String
     }
 
     signingConfigs {

@@ -49,7 +49,9 @@ A release build is signed only when these environment variables are set:
 ./gradlew assembleRelease -PversionCode=12
 ```
 
-The APK is `app/build/outputs/apk/release/app-release.apk`. Increase `versionCode` for each APK, so that it installs over the earlier one. Never commit a keystore, a password or a Play service-account key. Remove the variables from the shell after the build.
+The APK is `app/build/outputs/apk/release/app-release.apk`. Increase `versionCode` for each APK, so that it installs over the earlier one.
+
+The version name that users see is `appVersion` in `gradle.properties`. Change the last number for fixes and the middle number for new features. Version 1.0.0 is the first Play production release. Never commit a keystore, a password or a Play service-account key. Remove the variables from the shell after the build.
 
 ## Continuous integration
 
