@@ -67,7 +67,6 @@
     <string name="station_card_somewhere_else">Somewhere else</string>
     <string name="station_card_not_taking">Not taking the metro</string>
     <string name="back">Back</string>
-    <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="theme_auto">Auto</string>
     <string name="theme_light">Light</string>
@@ -76,9 +75,8 @@
     <string name="map_description_route">Map of the route from %1$s to %2$s</string>
     <string name="routes_add">Add route</string>
     <string name="routes_presets_header">Your routes</string>
-    <string name="routes_empty">Add the trips that you take most days, for example to work and back home. When you are at the start station near the usual time, MetroDost asks if you are taking that trip.</string>
+    <string name="routes_empty">Add the trips that you take most days, for example to work and back home. When you are at the start station, MetroDost asks if you are taking that trip.</string>
     <string name="routes_edit">Edit %1$s</string>
-    <string name="routes_usual_time">Usually %1$s</string>
     <string name="routes_start">Start trip</string>
     <string name="where_to_title">Where to?</string>
     <string name="where_to_hint">Place or station</string>
@@ -101,8 +99,6 @@
     <string name="edit_route_name_hint">For example Work or Home</string>
     <string name="edit_route_from">From</string>
     <string name="edit_route_to">To</string>
-    <string name="edit_route_time">Usual departure time</string>
-    <string name="edit_route_time_help">MetroDost asks about this route near this time.</string>
     <string name="edit_route_same_station">The start and the destination must be different stations.</string>
     <string name="edit_route_save">Save route</string>
     <string name="edit_route_choose_station">Choose a station</string>

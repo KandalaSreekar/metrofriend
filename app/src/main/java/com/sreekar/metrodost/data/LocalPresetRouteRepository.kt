@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
-import java.time.LocalTime
 
 class LocalPresetRouteRepository(context: Context) : PresetRouteRepository {
     private val prefs = context.getSharedPreferences("preset_routes", Context.MODE_PRIVATE)
@@ -15,8 +14,11 @@ class LocalPresetRouteRepository(context: Context) : PresetRouteRepository {
     override val presets: StateFlow<List<PresetRoute>> = _presets.asStateFlow()
 
     override fun save(preset: PresetRoute) {
-        val updated = _presets.value.filterNot { it.id == preset.id } + preset
-        persist(updated.sortedBy { it.departure })
+        val current = _presets.value
+        persist(
+            if (current.any { it.id == preset.id }) current.map { if (it.id == preset.id) preset else it }
+            else current + preset,
+        )
     }
 
     override fun delete(id: String) {
@@ -32,7 +34,6 @@ class LocalPresetRouteRepository(context: Context) : PresetRouteRepository {
                     .put("name", it.name)
                     .put("from", it.fromStationId)
                     .put("to", it.toStationId)
-                    .put("departure", it.departure.toString())
                     .put("reminder", it.reminder?.let(::encodeReminder) ?: JSONObject.NULL),
             )
         }
@@ -51,7 +52,6 @@ class LocalPresetRouteRepository(context: Context) : PresetRouteRepository {
                     name = o.getString("name"),
                     fromStationId = o.getString("from"),
                     toStationId = o.getString("to"),
-                    departure = LocalTime.parse(o.getString("departure")),
                     reminder = o.optJSONObject("reminder")?.let(::decodeReminder),
                 )
             }

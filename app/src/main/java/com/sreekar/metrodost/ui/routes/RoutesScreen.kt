@@ -48,8 +48,6 @@ import com.sreekar.metrodost.stations.transferKeys
 import com.sreekar.metrodost.trip.TripState
 import com.sreekar.metrodost.ui.map.MetroMap
 import com.sreekar.metrodost.ui.station.routeSummary
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -205,7 +203,6 @@ private fun PresetCard(preset: PresetRoute, tripActive: Boolean, onEdit: () -> U
     val route = RoutePlanner.plan(preset.fromStationId, preset.toStationId)
     val from = MetroStations.byId(preset.fromStationId)?.name.orEmpty()
     val to = MetroStations.byId(preset.toStationId)?.name.orEmpty()
-    val time = preset.departure.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
     Card(Modifier.fillMaxWidth().clickable(onClick = onEdit)) {
         Column(Modifier.padding(start = 20.dp, top = 16.dp, end = 8.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -215,11 +212,13 @@ private fun PresetCard(preset: PresetRoute, tripActive: Boolean, onEdit: () -> U
                 }
             }
             Text(stringResource(R.string.route_from_to, from, to), style = MaterialTheme.typography.bodyLarge)
-            Text(
-                listOfNotNull(stringResource(R.string.routes_usual_time, time), route?.let { routeSummary(it) }).joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            route?.let {
+                Text(
+                    routeSummary(it),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(12.dp))
             Button(onClick = onStart, enabled = !tripActive && route != null) {
                 Text(stringResource(R.string.routes_start))

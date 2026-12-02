@@ -38,7 +38,6 @@ import com.sreekar.metrodost.stations.MetroRoute
 import com.sreekar.metrodost.stations.MetroStation
 import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.stations.RoutePlanner
-import java.time.LocalTime
 
 @Composable
 fun StationCardOverlay(
@@ -137,7 +136,7 @@ private fun StationCardPreview() {
     MaterialTheme {
         StationCard(
             station = MetroStations.require("miyapur"),
-            suggestion = PresetRoute("1", "Work", "miyapur", "hitec-city", LocalTime.of(9, 0)),
+            suggestion = PresetRoute("1", "Work", "miyapur", "hitec-city"),
             suggestedRoute = RoutePlanner.plan("miyapur", "hitec-city"),
             onStartSuggestion = {},
             onSomewhereElse = {},

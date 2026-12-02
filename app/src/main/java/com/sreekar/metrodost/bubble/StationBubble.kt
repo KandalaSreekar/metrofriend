@@ -20,7 +20,6 @@ import com.sreekar.metrodost.data.PresetRoute
 import com.sreekar.metrodost.data.PresetRouteRepository
 import com.sreekar.metrodost.data.PresetSuggestion
 import com.sreekar.metrodost.data.ThemeMode
-import com.sreekar.metrodost.stations.MetroHours
 import com.sreekar.metrodost.stations.MetroStation
 import com.sreekar.metrodost.stations.MetroStations
 import com.sreekar.metrodost.stations.RoutePlanner
@@ -28,7 +27,6 @@ import com.sreekar.metrodost.tracking.TrackingPermissions
 import com.sreekar.metrodost.ui.station.StationCardOverlay
 import com.sreekar.metrodost.trip.TripManager
 import com.sreekar.metrodost.ui.theme.AppTheme
-import java.time.LocalTime
 import kotlin.math.hypot
 
 class StationBubble(
@@ -285,7 +283,7 @@ class StationBubble(
         if (card.isShowing) return
         bubble?.visibility = View.GONE
         cardOpened = true
-        val suggestion = PresetSuggestion.suggest(presets.presets.value, current.id, LocalTime.now(MetroHours.ZONE))
+        val suggestion = PresetSuggestion.suggest(presets.presets.value, current.id)
         val suggestedRoute = suggestion?.let { RoutePlanner.plan(it.fromStationId, it.toStationId) }
         log.add(
             "BUBBLE",

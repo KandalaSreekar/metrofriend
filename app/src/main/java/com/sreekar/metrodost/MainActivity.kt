@@ -209,7 +209,7 @@ private fun PresetRoute.logSummary(): String {
         val at = MetroStations.byId(r.stationId)?.name ?: r.stationId
         ", reminder at $at" + if (r.phone != null) " with a Call button" else ""
     }.orEmpty()
-    return "$from to $to at $departure$reminderText"
+    return "$from to $to$reminderText"
 }
 
 private fun List<GuideStep>.logSummary(): String =
