@@ -41,7 +41,7 @@ The APK is `app\build\outputs\apk\release\app-release.apk`. Increase `versionCod
 
 ## 3. Google Play Console
 1. Developer account ($25 one-time) + identity verification.
-2. Create the app. Opt in to **Play App Signing**. If people already use an APK that you shared, choose to use your own app signing key (`D:\keys\metrodost-upload.jks`) instead of a key that Google makes. Otherwise the Play version cannot update the shared APK, and those people must uninstall it first.
+2. Create the app. Opt in to **Play App Signing**. Choose to use your own app signing key (`D:\keys\metrodost-upload.jks`) instead of a key that Google makes. Then Play builds can update the APKs that you share, and the APKs can update Play builds.
 3. **First upload by hand**: build locally with the upload key (`Build -> Generate Signed App Bundle`) and upload it to **Internal testing**. The API can't create the app's first release.
 4. Google Cloud -> create a service account -> JSON key. In Play Console -> Users and permissions, invite its email with release permissions for this app.
 5. Fill in: privacy policy URL, Data safety, content rating, target audience, store listing.

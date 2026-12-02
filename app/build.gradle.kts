@@ -7,14 +7,14 @@ plugins {
 val appVersionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
 
 android {
-    namespace = "com.sreekar.metrodost"
+    namespace = "com.sreekar.metrofriend"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
         // Permanent once uploaded to Play. Change it before the first upload if needed.
-        applicationId = "com.sreekar.metrodost"
+        applicationId = "com.sreekar.metrofriend"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode
