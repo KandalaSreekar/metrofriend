@@ -58,6 +58,7 @@ class TripService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        getSystemService(NotificationManager::class.java).cancelAll()
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
@@ -110,7 +111,7 @@ class TripService : Service() {
                     app.stationBubble.quietAfterArrival(event.destination.id)
                     ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                     notifications.notify(
-                        ARRIVED_NOTIFICATION_ID,
+                        NOTIFICATION_ID,
                         arrivedNotification(getString(R.string.trip_arrived_title, event.destination.name), getString(R.string.trip_arrived_body)),
                     )
                     stopSelf()
@@ -235,7 +236,6 @@ class TripService : Service() {
         private const val CHANNEL_PROGRESS = "trip_progress"
         private const val CHANNEL_ALERTS = "trip_alerts"
         private const val NOTIFICATION_ID = 10
-        private const val ARRIVED_NOTIFICATION_ID = 11
         private const val UPDATE_INTERVAL_MS = 5_000L
         private const val MIN_UPDATE_INTERVAL_MS = 2_000L
         private const val STRIP_SIDE_MARGIN_DP = 96
