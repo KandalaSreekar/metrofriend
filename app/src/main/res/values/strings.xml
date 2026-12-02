@@ -113,7 +113,9 @@
     <string name="trip_alert_ok">OK</string>
     <string name="trip_alert_call">Call %1$s</string>
     <string name="trip_guide_button">Guide for the change at %1$s</string>
-    <string name="reminder_title">Reminder on the way</string>
+    <string name="reminder_title">Reminder (optional)</string>
+    <string name="reminder_add">Add a reminder (optional)</string>
+    <string name="reminder_no_stops">This route has no stations between the start and the destination, so it cannot have a reminder.</string>
     <string name="reminder_help">MetroFriend alerts you when the train reaches this station. For example, call someone so that they meet you at your stop.</string>
     <string name="reminder_station">Remind me at</string>
     <string name="reminder_off_route">This station is not on the route. Choose a different station.</string>

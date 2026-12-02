@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
@@ -26,6 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -78,6 +82,7 @@ fun EditRouteScreen(
     var reminderStation by remember { mutableStateOf(existing?.reminder?.stationId?.let(MetroStations::byId)) }
     var reminderMessage by remember { mutableStateOf(existing?.reminder?.message.orEmpty()) }
     var reminderPhone by remember { mutableStateOf(existing?.reminder?.phone.orEmpty()) }
+    var reminderOpen by remember { mutableStateOf(existing?.reminder != null) }
     val route = if (from != null && to != null) RoutePlanner.plan(from!!.id, to!!.id) else null
     val stopChoices = route?.path?.drop(1)?.dropLast(1).orEmpty()
     val reminderOffRoute = reminderStation != null && reminderStation !in stopChoices
@@ -170,6 +175,81 @@ fun EditRouteScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(16.dp))
+            if (!reminderOpen) {
+                OutlinedButton(
+                    onClick = { reminderOpen = true },
+                    enabled = stopChoices.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.reminder_add))
+                }
+                if (route != null && stopChoices.isEmpty()) {
+                    Text(
+                        stringResource(R.string.reminder_no_stops),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            } else {
+                OutlinedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.reminder_title), style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            stringResource(R.string.reminder_help),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        StationDropdown(
+                            label = stringResource(R.string.reminder_station),
+                            station = reminderStation,
+                            onPick = { reminderStation = it },
+                            choices = stopChoices,
+                            error = if (reminderOffRoute) stringResource(R.string.reminder_off_route) else null,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = reminderMessage,
+                            onValueChange = { reminderMessage = it },
+                            label = { Text(stringResource(R.string.reminder_message)) },
+                            placeholder = { Text(stringResource(R.string.reminder_message_hint)) },
+                            isError = reminderNoMessage,
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = reminderPhone,
+                            onValueChange = { reminderPhone = it },
+                            label = { Text(stringResource(R.string.reminder_phone)) },
+                            supportingText = { Text(stringResource(R.string.reminder_phone_help)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            trailingIcon = {
+                                IconButton(onClick = {
+                                    runCatching {
+                                        contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+                                    }
+                                }) {
+                                    Icon(Icons.Filled.Person, contentDescription = stringResource(R.string.reminder_pick_contact))
+                                }
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        TextButton(onClick = {
+                            reminderOpen = false
+                            reminderStation = null
+                            reminderMessage = ""
+                            reminderPhone = ""
+                        }) { Text(stringResource(R.string.reminder_remove)) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
             Button(onClick = save, enabled = valid, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.edit_route_save))
             }
@@ -185,60 +265,6 @@ fun EditRouteScreen(
                 Text(routeSummary(route), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(12.dp))
                 RoutePreview(route, guides = guides, photoFile = photoFile, onEditGuide = onEditGuide)
-            }
-            if (route != null && (stopChoices.isNotEmpty() || reminderStation != null)) {
-                Spacer(Modifier.height(24.dp))
-                Text(stringResource(R.string.reminder_title), style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    stringResource(R.string.reminder_help),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(12.dp))
-                StationDropdown(
-                    label = stringResource(R.string.reminder_station),
-                    station = reminderStation,
-                    onPick = { reminderStation = it },
-                    choices = stopChoices,
-                    error = if (reminderOffRoute) stringResource(R.string.reminder_off_route) else null,
-                )
-                if (reminderStation != null) {
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = reminderMessage,
-                        onValueChange = { reminderMessage = it },
-                        label = { Text(stringResource(R.string.reminder_message)) },
-                        placeholder = { Text(stringResource(R.string.reminder_message_hint)) },
-                        isError = reminderNoMessage,
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = reminderPhone,
-                        onValueChange = { reminderPhone = it },
-                        label = { Text(stringResource(R.string.reminder_phone)) },
-                        supportingText = { Text(stringResource(R.string.reminder_phone_help)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        trailingIcon = {
-                            IconButton(onClick = {
-                                runCatching {
-                                    contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
-                                }
-                            }) {
-                                Icon(Icons.Filled.Person, contentDescription = stringResource(R.string.reminder_pick_contact))
-                            }
-                        },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    TextButton(onClick = {
-                        reminderStation = null
-                        reminderMessage = ""
-                        reminderPhone = ""
-                    }) { Text(stringResource(R.string.reminder_remove)) }
-                }
             }
         }
     }
