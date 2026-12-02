@@ -21,7 +21,7 @@
     <string name="bubble_dismiss_target">Drop here to dismiss</string>
     <string name="station_card_label">You are near</string>
     <string name="setup_battery_title">Allow background use</string>
-    <string name="setup_battery_body">OnePlus, Xiaomi, Samsung and some other phones stop apps in the background to save battery. Allow MetroFriend to run without battery limits so that the bubble shows near stations. On some phones, also turn on \"Allow background activity\" in the app\'s battery settings.</string>
+    <string name="setup_battery_body">OnePlus, Xiaomi, Samsung and some other phones stop apps in the background to save battery. Then the bubble does not show near stations. On the next screen, open Battery (or App battery usage) and choose Unrestricted. On some phones, also turn on \"Allow background activity\".</string>
     <string name="routes_log">Log</string>
     <string name="routes_setup_warning_title">The bubble may not work</string>
     <string name="routes_setup_warning_body">A permission or setting that the station bubble needs is off.</string>

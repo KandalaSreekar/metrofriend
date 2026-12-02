@@ -1,7 +1,6 @@
 package com.sreekar.metrofriend.ui.setup
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -112,13 +111,7 @@ fun SetupScreen(onFinish: () -> Unit) {
                 notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         },
-        onAllowBattery = {
-            try {
-                context.startActivity(TrackingPermissions.batteryOptimizationIntent(context))
-            } catch (_: ActivityNotFoundException) {
-                context.startActivity(TrackingPermissions.appSettingsIntent(context))
-            }
-        },
+        onAllowBattery = { context.startActivity(TrackingPermissions.appSettingsIntent(context)) },
         onFinish = onFinish,
     )
 
