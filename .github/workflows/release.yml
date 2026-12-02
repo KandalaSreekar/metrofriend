@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   release:
+    if: vars.PLAY_RELEASE == 'true' && github.repository == 'KandalaSreekar/metrofriend'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: play

@@ -1,0 +1,12 @@
+MetroFriend
+Copyright 2026 Sreekar Kandala
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Station data
+The station names and coordinates in
+app/src/main/java/com/sreekar/metrofriend/stations/MetroStations.kt
+come from OpenStreetMap. © OpenStreetMap contributors.
+This data is available under the Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+If you change or extend this data and share it, you must share it under the ODbL.
