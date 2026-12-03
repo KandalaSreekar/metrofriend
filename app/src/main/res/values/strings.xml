@@ -75,7 +75,9 @@
     <string name="map_description_route">Map of the route from %1$s to %2$s</string>
     <string name="routes_add">Add route</string>
     <string name="routes_presets_header">Your routes</string>
-    <string name="routes_empty">Add the trips that you take most days, for example to work and back home. When you are at the start station, MetroFriend asks if you are taking that trip.</string>
+    <string name="routes_slot_work">To work</string>
+    <string name="routes_slot_home">Back home</string>
+    <string name="routes_slot_hint">Choose the stations</string>
     <string name="routes_edit">Edit %1$s</string>
     <string name="routes_start">Start trip</string>
     <string name="where_to_title">Where to?</string>

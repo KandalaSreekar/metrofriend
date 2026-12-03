@@ -1,5 +1,6 @@
 package com.sreekar.metrofriend.ui.routes
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,15 +17,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -35,8 +34,16 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrofriend.R
 import com.sreekar.metrofriend.data.PresetRoute
@@ -58,7 +65,7 @@ fun RoutesScreen(
     themeMode: ThemeMode,
     onToggleTheme: () -> Unit,
     onWhereTo: () -> Unit,
-    onAdd: () -> Unit,
+    onAdd: (String) -> Unit,
     onEdit: (PresetRoute) -> Unit,
     onStart: (PresetRoute) -> Unit,
     onEndTrip: () -> Unit,
@@ -86,13 +93,6 @@ fun RoutesScreen(
                 },
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onAdd,
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.routes_add)) },
-            )
-        },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
         MetroMap(
@@ -102,7 +102,7 @@ fun RoutesScreen(
         )
         LazyColumn(
             Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!setupComplete) {
@@ -119,17 +119,22 @@ fun RoutesScreen(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            if (presets.isEmpty()) {
-                item {
-                    Text(
-                        stringResource(R.string.routes_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
             items(presets, key = { it.id }) { preset ->
-                PresetCard(preset, tripActive = trip != null, onEdit = { onEdit(preset) }, onStart = { onStart(preset) })
+                RouteRow(preset, tripActive = trip != null, onEdit = { onEdit(preset) }, onStart = { onStart(preset) })
+            }
+            if (presets.isEmpty()) {
+                item(key = "slot-work") {
+                    val name = stringResource(R.string.routes_slot_work)
+                    RouteSlot(name) { onAdd(name) }
+                }
+                item(key = "slot-home") {
+                    val name = stringResource(R.string.routes_slot_home)
+                    RouteSlot(name) { onAdd(name) }
+                }
+            } else {
+                item(key = "slot-add") {
+                    RouteSlot(stringResource(R.string.routes_add)) { onAdd("") }
+                }
             }
         }
         }
@@ -199,30 +204,107 @@ private fun ActiveTripCard(trip: TripState, onEndTrip: () -> Unit, onEditGuide: 
 }
 
 @Composable
-private fun PresetCard(preset: PresetRoute, tripActive: Boolean, onEdit: () -> Unit, onStart: () -> Unit) {
+private fun RouteRow(preset: PresetRoute, tripActive: Boolean, onEdit: () -> Unit, onStart: () -> Unit) {
     val route = RoutePlanner.plan(preset.fromStationId, preset.toStationId)
     val from = MetroStations.byId(preset.fromStationId)?.name.orEmpty()
     val to = MetroStations.byId(preset.toStationId)?.name.orEmpty()
-    Card(Modifier.fillMaxWidth().clickable(onClick = onEdit)) {
-        Column(Modifier.padding(start = 20.dp, top = 16.dp, end = 8.dp, bottom = 16.dp)) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = colors.surfaceContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = stringResource(R.string.routes_edit, preset.name), onClick = onEdit),
+    ) {
+        Column(Modifier.padding(start = 20.dp, top = 12.dp, end = 12.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(preset.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = onEdit) {
-                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.routes_edit, preset.name))
+                FilledTonalButton(onClick = onStart, enabled = !tripActive && route != null) {
+                    Text(stringResource(R.string.routes_start))
                 }
             }
-            Text(stringResource(R.string.route_from_to, from, to), style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(10.dp))
+            RouteLine(
+                segments = route?.legs?.map { Color(it.line.color) to it.stops.coerceAtLeast(1) } ?: emptyList(),
+                modifier = Modifier.padding(end = 8.dp),
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.padding(end = 8.dp)) {
+                Text(from, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(to, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+            }
             route?.let {
-                Text(
-                    routeSummary(it),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Text(routeSummary(it), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RouteSlot(title: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val outline = colors.outline
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = Color.Transparent,
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                val stroke = 1.5.dp.toPx()
+                drawRoundRect(
+                    color = outline,
+                    topLeft = Offset(stroke / 2, stroke / 2),
+                    size = Size(size.width - stroke, size.height - stroke),
+                    cornerRadius = CornerRadius(20.dp.toPx()),
+                    style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 6.dp.toPx()))),
                 )
+            },
+    ) {
+        Column(Modifier.padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.titleLarge, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Icon(Icons.Filled.Add, contentDescription = null, tint = colors.primary)
             }
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onStart, enabled = !tripActive && route != null) {
-                Text(stringResource(R.string.routes_start))
+            Spacer(Modifier.height(10.dp))
+            RouteLine(segments = emptyList())
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.routes_slot_hint), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun RouteLine(segments: List<Pair<Color, Int>>, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val empty = colors.outline
+    val ring = colors.onSurface
+    val fill = colors.surfaceContainer
+    Canvas(modifier.fillMaxWidth().height(16.dp)) {
+        val radius = 6.dp.toPx()
+        val track = 4.dp.toPx()
+        val ringWidth = 2.5.dp.toPx()
+        val y = size.height / 2
+        val start = radius
+        val end = size.width - radius
+        val stops = mutableListOf(start)
+        if (segments.isEmpty()) {
+            drawLine(empty, Offset(start, y), Offset(end, y), track)
+        } else {
+            val total = segments.sumOf { it.second }.toFloat()
+            var x = start
+            segments.forEach { (color, weight) ->
+                val next = x + (end - start) * weight / total
+                drawLine(color, Offset(x, y), Offset(next, y), track)
+                x = next
+                stops += x
             }
+        }
+        if (segments.isEmpty()) stops += end
+        val ringColor = if (segments.isEmpty()) empty else ring
+        stops.forEach { cx ->
+            drawCircle(fill, radius, Offset(cx, y))
+            drawCircle(ringColor, radius - ringWidth / 2, Offset(cx, y), style = Stroke(ringWidth))
         }
     }
 }
