@@ -65,7 +65,7 @@ fun RoutesScreen(
     themeMode: ThemeMode,
     onToggleTheme: () -> Unit,
     onWhereTo: () -> Unit,
-    onAdd: (String) -> Unit,
+    onAdd: () -> Unit,
     onEdit: (PresetRoute) -> Unit,
     onStart: (PresetRoute) -> Unit,
     onEndTrip: () -> Unit,
@@ -123,17 +123,12 @@ fun RoutesScreen(
                 RouteRow(preset, tripActive = trip != null, onEdit = { onEdit(preset) }, onStart = { onStart(preset) })
             }
             if (presets.isEmpty()) {
-                item(key = "slot-work") {
-                    val name = stringResource(R.string.routes_slot_work)
-                    RouteSlot(name) { onAdd(name) }
-                }
-                item(key = "slot-home") {
-                    val name = stringResource(R.string.routes_slot_home)
-                    RouteSlot(name) { onAdd(name) }
+                item(key = "slot-first") {
+                    RouteSlot(stringResource(R.string.routes_slot_first), onAdd)
                 }
             } else {
                 item(key = "slot-add") {
-                    RouteSlot(stringResource(R.string.routes_add)) { onAdd("") }
+                    RouteSlot(stringResource(R.string.routes_add), onAdd)
                 }
             }
         }

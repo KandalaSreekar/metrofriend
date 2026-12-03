@@ -36,7 +36,7 @@ import com.sreekar.metrofriend.ui.trip.WhereToScreen
 
 private sealed interface Screen {
     data object Routes : Screen
-    data class EditRoute(val preset: PresetRoute?, val suggestedName: String = "") : Screen
+    data class EditRoute(val preset: PresetRoute?) : Screen
     data class WhereTo(val fromStationId: String?) : Screen
     data object Setup : Screen
     data object Log : Screen
@@ -139,7 +139,7 @@ private fun Root(
                 themeMode = themeMode,
                 onToggleTheme = { app.themeRepository.set(themeMode.next()) },
                 onWhereTo = { screen = Screen.WhereTo(null) },
-                onAdd = { screen = Screen.EditRoute(null, it) },
+                onAdd = { screen = Screen.EditRoute(null) },
                 onEdit = { screen = Screen.EditRoute(it) },
                 onStart = { preset ->
                     RoutePlanner.plan(preset.fromStationId, preset.toStationId)?.let { app.tripManager.start(it, preset.reminder) }
@@ -156,7 +156,6 @@ private fun Root(
             Screen.Log -> TripLogScreen(log = app.eventLog, onBack = { screen = Screen.Routes })
             is Screen.EditRoute -> EditRouteScreen(
                 existing = current.preset,
-                suggestedName = current.suggestedName,
                 onSave = {
                     app.presetRoutes.save(it)
                     app.eventLog.add("ROUTE", "Route '${it.name}' saved: ${it.logSummary()}.")

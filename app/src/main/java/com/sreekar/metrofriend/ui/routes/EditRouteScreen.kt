@@ -68,7 +68,6 @@ import java.util.UUID
 @Composable
 fun EditRouteScreen(
     existing: PresetRoute?,
-    suggestedName: String = "",
     onSave: (PresetRoute) -> Unit,
     onDelete: (PresetRoute) -> Unit,
     onBack: () -> Unit,
@@ -77,7 +76,7 @@ fun EditRouteScreen(
     onEditGuide: ((TransferKey) -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
-    var name by remember { mutableStateOf(existing?.name ?: suggestedName) }
+    var name by remember { mutableStateOf(existing?.name.orEmpty()) }
     var from by remember { mutableStateOf(existing?.fromStationId?.let(MetroStations::byId)) }
     var to by remember { mutableStateOf(existing?.toStationId?.let(MetroStations::byId)) }
     var reminderStation by remember { mutableStateOf(existing?.reminder?.stationId?.let(MetroStations::byId)) }
