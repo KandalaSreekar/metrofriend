@@ -37,7 +37,7 @@ jobs:
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: ./gradlew testReleaseUnitTest bundleRelease -PversionCode=$((1000 + GITHUB_RUN_NUMBER))
+        run: ./gradlew testDebugUnitTest bundleRelease -PversionCode=$((1000 + GITHUB_RUN_NUMBER))
 
       - uses: actions/upload-artifact@v4
         with:
