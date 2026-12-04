@@ -1,15 +1,17 @@
 package com.sreekar.metrofriend.stations
 
+import androidx.annotation.StringRes
+import com.sreekar.metrofriend.R
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-enum class MetroLine(val displayName: String, val color: Long) {
-    RED("Red Line", 0xFFE53935),
-    BLUE("Blue Line", 0xFF1E88E5),
-    GREEN("Green Line", 0xFF43A047),
+enum class MetroLine(val displayName: String, val color: Long, @StringRes val nameRes: Int) {
+    RED("Red Line", 0xFFE53935, R.string.line_red),
+    BLUE("Blue Line", 0xFF1E88E5, R.string.line_blue),
+    GREEN("Green Line", 0xFF43A047, R.string.line_green),
 }
 
 data class MetroStation(

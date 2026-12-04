@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MetroFriend</string>
+    <string name="app_name" translatable="false">MetroFriend</string>
     <string name="setup_title">Set up MetroFriend</string>
     <string name="setup_body">When you are near a Hyderabad Metro station, MetroFriend shows a bubble on your screen. Do these steps to turn it on.</string>
     <string name="setup_location_title">Allow location</string>
@@ -140,6 +140,30 @@
     <string name="trip_arrived_body">MetroFriend ended the trip.</string>
     <string name="channel_trip_progress">Trip progress</string>
     <string name="channel_trip_alerts">Station alerts</string>
+    <string name="line_red">Red Line</string>
+    <string name="line_blue">Blue Line</string>
+    <string name="line_green">Green Line</string>
+    <string name="alert_next_station">Next station: %1$s</string>
+    <string name="alert_at_station">At %1$s</string>
+    <string name="alert_your_stop">This is your stop.</string>
+    <string name="alert_change_to">Change to the %1$s towards %2$s.</string>
+    <string name="alert_off_route_title">You are off your route</string>
+    <string name="alert_off_route_detail">You are at %1$s. Your last station on the route was %2$s.</string>
+    <string name="alert_sentence_end">.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_auto_help">Auto uses the light or dark setting of your phone.</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_help">Station names stay in English, as on the station signs.</string>
+    <string name="language_system">Phone language</string>
+    <string name="language_english">English</string>
+    <string name="language_hindi">Hindi</string>
+    <string name="language_telugu">Telugu</string>
+    <string name="language_urdu">Urdu</string>
+    <string name="language_english_native" translatable="false">English</string>
+    <string name="language_hindi_native" translatable="false">हिन्दी</string>
+    <string name="language_telugu_native" translatable="false">తెలుగు</string>
+    <string name="language_urdu_native" translatable="false">اردو</string>
     <plurals name="stops_count">
         <item quantity="one">%d stop</item>
         <item quantity="other">%d stops</item>

@@ -1,5 +1,7 @@
 package com.sreekar.metrofriend.trip
 
+import android.content.Context
+import com.sreekar.metrofriend.data.LanguageRepository
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -53,6 +55,10 @@ class TripService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageRepository.wrap(newBase))
+    }
 
     override fun onCreate() {
         super.onCreate()

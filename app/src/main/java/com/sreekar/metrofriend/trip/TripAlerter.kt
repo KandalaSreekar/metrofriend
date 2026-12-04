@@ -1,5 +1,6 @@
 package com.sreekar.metrofriend.trip
 
+import com.sreekar.metrofriend.data.LanguageRepository
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
@@ -28,7 +29,6 @@ import com.sreekar.metrofriend.tracking.TrackingPermissions
 import com.sreekar.metrofriend.ui.theme.AppTheme
 import com.sreekar.metrofriend.ui.trip.TripAlertOverlay
 import java.io.File
-import java.util.Locale
 
 class TripAlerter(
     context: Context,
@@ -60,9 +60,14 @@ class TripAlerter(
     private var player: MediaPlayer? = null
     private var hasFocus = false
     private var voiceName = ""
+    private var voiceLanguage = ""
+    private var canSpeak = false
 
     fun prepare(messages: List<String>) {
-        withTts { messages.forEach { synthesize(it) } }
+        withTts {
+            if (voiceLanguage != currentLanguage()) chooseVoice()
+            if (canSpeak) messages.forEach { synthesize(it) }
+        }
     }
 
     fun alert(alert: TripAlert, onNewRoute: (() -> Unit)? = null, onChangeDestination: (() -> Unit)? = null) {
@@ -171,25 +176,25 @@ class TripAlerter(
 
     private fun chooseVoice() {
         val engine = tts ?: return
-        val indian = runCatching { engine.voices }.getOrNull().orEmpty()
-            .filter {
-                it.locale.language == "en" && it.locale.country == "IN" &&
-                    !it.isNetworkConnectionRequired &&
-                    TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features
-            }
-            .maxByOrNull { it.quality }
-        if (indian != null) engine.voice = indian else engine.language = Locale.forLanguageTag("en-IN")
-        val active = runCatching { engine.voice }.getOrNull()
-        voiceName = active?.name.orEmpty()
+        val language = currentLanguage()
+        val installed = runCatching { engine.voices }.getOrNull().orEmpty().filter {
+            it.locale.language == language &&
+                !it.isNetworkConnectionRequired &&
+                TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features
+        }
+        val voice = installed.filter { it.locale.country == "IN" }.maxByOrNull { it.quality } ?: installed.maxByOrNull { it.quality }
+        voiceLanguage = language
+        canSpeak = voice != null
+        if (voice != null) engine.voice = voice
+        voiceName = voice?.name.orEmpty()
         log.add(
             "VOICE",
-            if (indian != null) {
-                "Indian English voice: ${indian.name}."
-            } else {
-                "No Indian English voice is installed. Using ${active?.locale?.toLanguageTag() ?: "the default voice"}."
-            },
+            if (voice != null) "Voice for '$language': ${voice.name}." else "No voice for '$language' is installed. Alerts play the tone only.",
         )
     }
+
+    private fun currentLanguage(): String =
+        LanguageRepository.wrap(appContext).resources.configuration.locales[0].language.ifEmpty { "en" }
 
     private fun speechFile(message: String) = File(appContext.cacheDir, "trip-alert-${(voiceName + message).hashCode()}.wav")
 
@@ -206,7 +211,10 @@ class TripAlerter(
     }
 
     private fun speak(message: String) {
-        withTts { synthesize(message) { play(Uri.fromFile(speechFile(message)), repeat = SPEECH_REPEATS) } }
+        withTts {
+            if (voiceLanguage != currentLanguage()) chooseVoice()
+            if (canSpeak) synthesize(message) { play(Uri.fromFile(speechFile(message)), repeat = SPEECH_REPEATS) }
+        }
     }
 
     private fun playTone(then: () -> Unit) {

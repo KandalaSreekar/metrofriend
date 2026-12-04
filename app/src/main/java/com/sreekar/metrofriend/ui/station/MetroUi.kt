@@ -46,7 +46,7 @@ fun LineChip(line: MetroLine) {
             LineDot(line)
             Spacer(Modifier.width(8.dp))
             Text(
-                line.displayName,
+                stringResource(line.nameRes),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
@@ -116,7 +116,7 @@ fun RoutePreview(
                 )
                 Column(Modifier.padding(start = 12.dp)) {
                     Text(
-                        stringResource(R.string.route_leg_board, leg.line.displayName, leg.towards.name),
+                        stringResource(R.string.route_leg_board, stringResource(leg.line.nameRes), leg.towards.name),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )

@@ -18,12 +18,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -47,7 +49,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrofriend.R
 import com.sreekar.metrofriend.data.PresetRoute
-import com.sreekar.metrofriend.data.ThemeMode
 import com.sreekar.metrofriend.stations.MetroStations
 import com.sreekar.metrofriend.stations.RoutePlanner
 import com.sreekar.metrofriend.stations.TransferKey
@@ -62,8 +63,6 @@ fun RoutesScreen(
     presets: List<PresetRoute>,
     trip: TripState?,
     setupComplete: Boolean,
-    themeMode: ThemeMode,
-    onToggleTheme: () -> Unit,
     onWhereTo: () -> Unit,
     onAdd: () -> Unit,
     onEdit: (PresetRoute) -> Unit,
@@ -71,6 +70,7 @@ fun RoutesScreen(
     onEndTrip: () -> Unit,
     onFixSetup: () -> Unit,
     onOpenLog: () -> Unit,
+    onOpenSettings: () -> Unit,
     onEditGuide: (TransferKey) -> Unit = {},
 ) {
     Scaffold(
@@ -79,16 +79,8 @@ fun RoutesScreen(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     TextButton(onClick = onOpenLog) { Text(stringResource(R.string.routes_log)) }
-                    TextButton(onClick = onToggleTheme) {
-                        Text(
-                            stringResource(
-                                when (themeMode) {
-                                    ThemeMode.SYSTEM -> R.string.theme_auto
-                                    ThemeMode.LIGHT -> R.string.theme_light
-                                    ThemeMode.DARK -> R.string.theme_dark
-                                },
-                            ),
-                        )
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
                     }
                 },
             )

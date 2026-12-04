@@ -5,9 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK;
-    fun next(): ThemeMode = entries[(ordinal + 1) % entries.size]
-}
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 class ThemeRepository(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)

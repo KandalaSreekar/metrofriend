@@ -21,7 +21,7 @@ data class TripState(
     val arrivalAtMillis: Long,
 )
 
-class TripManager(context: Context, private val log: EventLog) {
+class TripManager(context: Context, private val log: EventLog, private val words: TripWords = ResourceTripWords(context)) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("trip", Context.MODE_PRIVATE)
     private val _state = MutableStateFlow<TripState?>(null)
@@ -33,7 +33,7 @@ class TripManager(context: Context, private val log: EventLog) {
     val isActive: Boolean get() = progress != null
 
     fun start(route: MetroRoute, reminder: StopReminder? = null) {
-        val trip = TripProgress(route, reminder)
+        val trip = TripProgress(route, reminder, words = words)
         val reminderStation = reminder?.stationId?.let { id -> trip.path.drop(1).dropLast(1).firstOrNull { it.id == id } }
         log.add(
             "TRIP",
@@ -70,7 +70,7 @@ class TripManager(context: Context, private val log: EventLog) {
         } else {
             null
         }
-        progress = TripProgress(route, reminder)
+        progress = TripProgress(route, reminder, words = words)
         return true
     }
 

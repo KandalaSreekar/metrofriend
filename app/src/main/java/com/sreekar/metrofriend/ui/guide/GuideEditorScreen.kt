@@ -144,9 +144,9 @@ fun GuideEditorScreen(key: TransferKey, repository: TransferGuideRepository, onB
                 Text(
                     stringResource(
                         R.string.guide_subtitle,
-                        key.fromLine.displayName,
+                        stringResource(key.fromLine.nameRes),
                         key.fromTowards.name,
-                        key.toLine.displayName,
+                        stringResource(key.toLine.nameRes),
                         key.toTowards.name,
                     ),
                     style = MaterialTheme.typography.bodyLarge,

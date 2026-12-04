@@ -1,8 +1,10 @@
 package com.sreekar.metrofriend
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,12 +15,15 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sreekar.metrofriend.data.GuideStep
+import com.sreekar.metrofriend.data.LanguageRepository
 import com.sreekar.metrofriend.data.PresetRoute
 import com.sreekar.metrofriend.stations.MetroStations
 import com.sreekar.metrofriend.data.ThemeMode
@@ -29,6 +34,7 @@ import com.sreekar.metrofriend.tracking.StationTracker
 import com.sreekar.metrofriend.ui.log.TripLogScreen
 import com.sreekar.metrofriend.ui.routes.EditRouteScreen
 import com.sreekar.metrofriend.ui.routes.RoutesScreen
+import com.sreekar.metrofriend.ui.settings.SettingsScreen
 import com.sreekar.metrofriend.ui.setup.SetupScreen
 import com.sreekar.metrofriend.ui.setup.currentSetupState
 import com.sreekar.metrofriend.ui.theme.AppTheme
@@ -40,12 +46,22 @@ private sealed interface Screen {
     data class WhereTo(val fromStationId: String?) : Screen
     data object Setup : Screen
     data object Log : Screen
+    data object Settings : Screen
     data class EditGuide(val key: TransferKey, val back: Screen) : Screen
 }
+
+private val ScreenSaver = Saver<Screen, String>(
+    save = { if (it == Screen.Settings) "settings" else "routes" },
+    restore = { if (it == "settings") Screen.Settings else Screen.Routes },
+)
 
 class MainActivity : ComponentActivity() {
     private val whereToRequest: MutableState<String?> = mutableStateOf(null)
     private val guideRequest: MutableState<String?> = mutableStateOf(null)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageRepository.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,6 +86,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        (application as App).languageRepository.refresh()
         (application as App).stationBubble.setAppInForeground(true)
         StationTracker.sync(this, "App opened")
     }
@@ -112,7 +129,7 @@ private fun Root(
     val presets by app.presetRoutes.presets.collectAsStateWithLifecycle()
     val trip by app.tripManager.state.collectAsStateWithLifecycle()
     val guides by app.transferGuides.guides.collectAsStateWithLifecycle()
-    var screen by remember { mutableStateOf<Screen>(Screen.Routes) }
+    var screen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<Screen>(Screen.Routes) }
     val context = LocalContext.current
     var setupComplete by remember { mutableStateOf(currentSetupState(context).complete) }
     LifecycleResumeEffect(Unit) {
@@ -143,8 +160,6 @@ private fun Root(
                 presets = presets,
                 trip = trip,
                 setupComplete = setupComplete,
-                themeMode = themeMode,
-                onToggleTheme = { app.themeRepository.set(themeMode.next()) },
                 onWhereTo = { screen = Screen.WhereTo(null) },
                 onAdd = { screen = Screen.EditRoute(null) },
                 onEdit = { screen = Screen.EditRoute(it) },
@@ -155,7 +170,22 @@ private fun Root(
                 onEndTrip = app.tripManager::stop,
                 onFixSetup = { screen = Screen.Setup },
                 onOpenLog = { screen = Screen.Log },
+                onOpenSettings = { screen = Screen.Settings },
             )
+            Screen.Settings -> {
+                val language by app.languageRepository.language.collectAsStateWithLifecycle()
+                val activity = LocalActivity.current
+                SettingsScreen(
+                    themeMode = themeMode,
+                    onThemeMode = app.themeRepository::set,
+                    language = language,
+                    onLanguage = {
+                        app.languageRepository.set(it)
+                        if (!app.languageRepository.appliesWithoutRestart) activity?.recreate()
+                    },
+                    onBack = { screen = Screen.Routes },
+                )
+            }
             Screen.Setup -> SetupScreen(onFinish = {
                 setupComplete = currentSetupState(context).complete
                 screen = Screen.Routes

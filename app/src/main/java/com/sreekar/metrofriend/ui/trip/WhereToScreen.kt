@@ -212,7 +212,7 @@ private fun SearchResults(
             items(stations, key = { "s-" + it.id }) { station ->
                 ListItem(
                     headlineContent = { Text(station.name) },
-                    supportingContent = { Text(station.lines.joinToString(" · ") { it.displayName }) },
+                    supportingContent = { Text(station.lines.map { stringResource(it.nameRes) }.joinToString(" · ")) },
                     leadingContent = { StationLineDots(station) },
                     modifier = Modifier.clickable { onPickStation(station) },
                 )

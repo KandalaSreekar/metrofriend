@@ -15,9 +15,8 @@ data class TripAlert(
     val transfer: TransferKey? = null,
     val call: String? = null,
     val atStation: Boolean = false,
-    val heading: String? = null,
+    val title: String,
 ) {
-    val title: String get() = heading ?: if (atStation) "At ${station.name}" else "Next station: ${station.name}"
     val message: String get() = "$title. $detail"
 }
 
@@ -40,6 +39,7 @@ class TripProgress(
     val route: MetroRoute,
     val reminder: StopReminder? = null,
     private val matchRadiusMeters: Double = MATCH_RADIUS_METERS,
+    private val words: TripWords = TripWords.English,
 ) {
     val path: List<MetroStation> = route.path
     val alerts: List<TripAlert> = buildAlerts()
@@ -76,8 +76,8 @@ class TripProgress(
         val alert = TripAlert(
             alertAtIndex = reachedIndex,
             station = station,
-            detail = "You are at ${station.name}. Your last station on the route was ${path[reachedIndex].name}.",
-            heading = "You are off your route",
+            detail = words.offRouteDetail(station.name, path[reachedIndex].name),
+            title = words.offRouteTitle(),
         )
         return TripEvent.OffRoute(alert, path.last())
     }
@@ -137,11 +137,11 @@ class TripProgress(
         val text = stop.message.trim()
         if (text.isEmpty()) return null
         val index = path.indices.firstOrNull { it in 1 until path.lastIndex && path[it].id == stop.stationId } ?: return null
-        val detail = if (text.last() in ".?!") text else "$text."
         return TripAlert(
             alertAtIndex = index,
             station = path[index],
-            detail = detail,
+            detail = words.sentence(text),
+            title = words.atStation(path[index].name),
             call = stop.phone?.trim()?.ifEmpty { null },
             atStation = true,
         )
@@ -154,12 +154,18 @@ class TripProgress(
             offset = endIndex
             val target = leg.to
             val detail = if (i == route.legs.lastIndex) {
-                "This is your stop."
+                words.yourStop()
             } else {
                 val nextLeg = route.legs[i + 1]
-                "Change to the ${nextLeg.line.displayName} towards ${nextLeg.towards.name}."
+                words.changeTo(nextLeg.line, nextLeg.towards.name)
             }
-            TripAlert(alertAtIndex = endIndex - 1, station = target, detail = detail, transfer = route.transferAfter(i))
+            TripAlert(
+                alertAtIndex = endIndex - 1,
+                station = target,
+                detail = detail,
+                transfer = route.transferAfter(i),
+                title = words.nextStation(target.name),
+            )
         }
     }
 

@@ -1,6 +1,7 @@
 package com.sreekar.metrofriend
 
 import android.app.Application
+import android.content.Context
 import com.sreekar.metrofriend.bubble.StationBubble
 import com.sreekar.metrofriend.data.AndroidPlaceSearch
 import com.sreekar.metrofriend.data.EventLog
@@ -12,6 +13,7 @@ import com.sreekar.metrofriend.data.LocationSource
 import com.sreekar.metrofriend.data.PlaceSearch
 import com.sreekar.metrofriend.data.PresetRouteRepository
 import com.sreekar.metrofriend.data.SetupRepository
+import com.sreekar.metrofriend.data.LanguageRepository
 import com.sreekar.metrofriend.data.ThemeRepository
 import com.sreekar.metrofriend.data.TransferGuideRepository
 import com.sreekar.metrofriend.trip.TripAlerter
@@ -23,6 +25,8 @@ class App : Application() {
     lateinit var eventLog: EventLog
         private set
     lateinit var themeRepository: ThemeRepository
+        private set
+    lateinit var languageRepository: LanguageRepository
         private set
     lateinit var setupRepository: SetupRepository
         private set
@@ -41,10 +45,15 @@ class App : Application() {
     lateinit var transferGuides: TransferGuideRepository
         private set
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LanguageRepository.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
         eventLog = FileEventLog(File(filesDir, "event-log.tsv"))
         themeRepository = ThemeRepository(this)
+        languageRepository = LanguageRepository(this)
         setupRepository = SetupRepository(this)
         presetRoutes = LocalPresetRouteRepository(this)
         placeSearch = AndroidPlaceSearch(this)
