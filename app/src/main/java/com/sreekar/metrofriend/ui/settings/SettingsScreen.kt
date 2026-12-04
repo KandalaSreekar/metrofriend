@@ -152,8 +152,14 @@ fun SettingsScreen(
                     if (onShareLink != null && onShowQr != null) {
                         OutlinedButton(onClick = { shareChoice = true }) { Text(stringResource(R.string.settings_share_button)) }
                     }
-                    OutlinedButton(onClick = onFeedback) { Text(stringResource(R.string.settings_feedback_button)) }
                 }
+                Text(
+                    stringResource(R.string.settings_feedback_lead),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                OutlinedButton(onClick = onFeedback) { Text(stringResource(R.string.settings_feedback_button)) }
             }
         }
     }

@@ -169,6 +169,7 @@
     <string name="map_full_title">మెట్రో మ్యాప్</string>
     <string name="map_open_full">పూర్తి మ్యాప్ తెరవండి</string>
     <string name="map_full_hint">మరిన్ని స్టేషన్ పేర్లు చూడటానికి రెండు వేళ్లతో జూమ్ చేయండి. రీసెట్ చేయడానికి రెండుసార్లు నొక్కండి.</string>
+    <string name="settings_feedback_lead">ఏదైనా సమస్య కనిపించిందా, లేదా ఏదైనా ఆలోచన ఉందా?</string>
     <string name="settings_feedback_button">ఫీడ్‌బ్యాక్ పంపండి</string>
     <string name="feedback_subject">MetroFriend ఫీడ్‌బ్యాక్</string>
     <string name="feedback_prompt">మీ ఫీడ్‌బ్యాక్ ఇక్కడ రాయండి. సమస్యలు సరిచేయడానికి MetroFriend కింద కొన్ని వివరాలు జోడించింది. మీరు వాటిని తొలగించవచ్చు.</string>

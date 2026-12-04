@@ -169,6 +169,7 @@
     <string name="map_full_title">میٹرو کا نقشہ</string>
     <string name="map_open_full">پورا نقشہ کھولیں</string>
     <string name="map_full_hint">مزید اسٹیشنوں کے نام دیکھنے کے لیے دو انگلیوں سے زوم کریں۔ ری سیٹ کرنے کے لیے دو بار ٹیپ کریں۔</string>
+    <string name="settings_feedback_lead">کوئی مسئلہ ملا یا کوئی تجویز ہے؟</string>
     <string name="settings_feedback_button">فیڈبیک بھیجیں</string>
     <string name="feedback_subject">MetroFriend فیڈبیک</string>
     <string name="feedback_prompt">اپنا فیڈبیک یہاں لکھیں۔ مسائل ٹھیک کرنے میں مدد کے لیے MetroFriend نے نیچے کچھ تفصیلات شامل کی ہیں۔ آپ انہیں مٹا سکتے ہیں۔</string>
