@@ -41,10 +41,19 @@ class TripService : Service() {
     private var startedTrip: TripProgress? = null
     private var watching: TripProgress? = null
     private val handler by lazy { Handler(Looper.getMainLooper()) }
+    private var counted: TripProgress? = null
     private val endWatch = Runnable {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, watchNotification())
+        countIfGood()
         stopSelf()
+    }
+
+    private fun countIfGood() {
+        val trip = watching?.takeIf { it.good && it !== counted } ?: return
+        counted = trip
+        app.reviewPrompt.recordGoodTrip()
+        app.eventLog.add("REVIEW", "Good trip ${app.reviewPrompt.goodTrips}: no off-route alert during the trip or in the 2 minutes after.")
     }
 
     private val callback = object : LocationCallback() {
@@ -93,6 +102,7 @@ class TripService : Service() {
         val trip = manager.progress
         if (trip != null && trip !== startedTrip) {
             startedTrip = trip
+            countIfGood()
             watching = null
             pendingAlert = null
             offRoute = null
@@ -109,6 +119,7 @@ class TripService : Service() {
     }
 
     override fun onDestroy() {
+        countIfGood()
         handler.removeCallbacks(endWatch)
         locationClient.removeLocationUpdates(callback)
         tracking = false

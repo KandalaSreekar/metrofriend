@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -32,6 +33,8 @@ import com.sreekar.metrofriend.stations.TransferKey
 import com.sreekar.metrofriend.ui.guide.GuideEditorScreen
 import com.sreekar.metrofriend.tracking.StationTracker
 import com.sreekar.metrofriend.ui.log.TripLogScreen
+import com.sreekar.metrofriend.ui.review.openPlayListing
+import com.sreekar.metrofriend.ui.review.requestPlayReview
 import com.sreekar.metrofriend.ui.routes.EditRouteScreen
 import com.sreekar.metrofriend.ui.routes.RoutesScreen
 import com.sreekar.metrofriend.ui.settings.SettingsScreen
@@ -132,9 +135,17 @@ private fun Root(
     var screen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<Screen>(Screen.Routes) }
     val context = LocalContext.current
     var setupComplete by remember { mutableStateOf(currentSetupState(context).complete) }
+    var resumes by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         setupComplete = currentSetupState(context).complete
+        resumes++
         onPauseOrDispose { }
+    }
+    val activity = LocalActivity.current
+    LaunchedEffect(resumes, screen, setupDone, trip == null) {
+        if (activity != null && setupDone && trip == null && screen == Screen.Routes) {
+            requestPlayReview(activity, app.reviewPrompt, app.eventLog)
+        }
     }
 
     val request = whereToRequest.value
@@ -174,7 +185,6 @@ private fun Root(
             )
             Screen.Settings -> {
                 val language by app.languageRepository.language.collectAsStateWithLifecycle()
-                val activity = LocalActivity.current
                 SettingsScreen(
                     themeMode = themeMode,
                     onThemeMode = app.themeRepository::set,
@@ -182,6 +192,10 @@ private fun Root(
                     onLanguage = {
                         app.languageRepository.set(it)
                         if (!app.languageRepository.appliesWithoutRestart) activity?.recreate()
+                    },
+                    onRate = {
+                        app.eventLog.add("REVIEW", "Rate on Google Play tapped in Settings.")
+                        openPlayListing(context)
                     },
                     onBack = { screen = Screen.Routes },
                 )

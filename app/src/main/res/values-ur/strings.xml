@@ -154,6 +154,9 @@
     <string name="settings_theme_auto_help">آٹو آپ کے فون کی لائٹ یا ڈارک سیٹنگ استعمال کرتا ہے۔</string>
     <string name="settings_language">زبان</string>
     <string name="settings_language_help">اسٹیشنوں کے نام انگریزی میں رہتے ہیں، جیسے اسٹیشن کے سائن بورڈ پر۔</string>
+    <string name="settings_rate_title">MetroFriend کو ریٹنگ دیں</string>
+    <string name="settings_rate_body">MetroFriend مفت ہے۔ اس میں کوئی اشتہار اور لاگ اِن نہیں ہے، یہ انٹرنیٹ کے بغیر کام کرتا ہے، اور یہ کوئی ڈیٹا جمع نہیں کرتا۔ ریٹنگ سے دوسرے مسافروں کو یہ ایپ ملتی ہے۔</string>
+    <string name="settings_rate_button">Google Play پر ریٹنگ دیں</string>
     <string name="language_system">فون کی زبان</string>
     <string name="language_english">انگریزی</string>
     <string name="language_hindi">ہندی</string>

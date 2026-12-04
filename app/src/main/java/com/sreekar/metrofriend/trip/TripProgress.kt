@@ -48,6 +48,7 @@ class TripProgress(
         private set
     var arrived: Boolean = false
         private set
+    val good: Boolean get() = arrived && offRouteAlerts == 0
     private var offRouteAt: String? = null
     private var offRouteAlerts = 0
 

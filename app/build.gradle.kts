@@ -72,6 +72,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     implementation(libs.play.services.location)
+    implementation(libs.play.review)
 
     implementation(libs.kotlinx.coroutines.play.services)
 

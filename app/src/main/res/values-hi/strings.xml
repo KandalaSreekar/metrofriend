@@ -154,6 +154,9 @@
     <string name="settings_theme_auto_help">ऑटो आपके फ़ोन की लाइट या डार्क सेटिंग इस्तेमाल करता है।</string>
     <string name="settings_language">भाषा</string>
     <string name="settings_language_help">स्टेशनों के नाम अंग्रेज़ी में रहते हैं, जैसे स्टेशन के साइन बोर्ड पर।</string>
+    <string name="settings_rate_title">MetroFriend को रेटिंग दें</string>
+    <string name="settings_rate_body">MetroFriend मुफ़्त है। इसमें कोई विज्ञापन और लॉगिन नहीं है, यह बिना इंटरनेट के काम करता है, और यह कोई डेटा नहीं लेता। रेटिंग से दूसरे यात्रियों को यह ऐप मिलता है।</string>
+    <string name="settings_rate_button">Google Play पर रेटिंग दें</string>
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="language_english">अंग्रेज़ी</string>
     <string name="language_hindi">हिन्दी</string>

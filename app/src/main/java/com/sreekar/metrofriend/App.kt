@@ -14,6 +14,8 @@ import com.sreekar.metrofriend.data.PlaceSearch
 import com.sreekar.metrofriend.data.PresetRouteRepository
 import com.sreekar.metrofriend.data.SetupRepository
 import com.sreekar.metrofriend.data.LanguageRepository
+import com.sreekar.metrofriend.data.LocalReviewPrompt
+import com.sreekar.metrofriend.data.ReviewPrompt
 import com.sreekar.metrofriend.data.ThemeRepository
 import com.sreekar.metrofriend.data.TransferGuideRepository
 import com.sreekar.metrofriend.trip.TripAlerter
@@ -27,6 +29,8 @@ class App : Application() {
     lateinit var themeRepository: ThemeRepository
         private set
     lateinit var languageRepository: LanguageRepository
+        private set
+    lateinit var reviewPrompt: ReviewPrompt
         private set
     lateinit var setupRepository: SetupRepository
         private set
@@ -54,6 +58,7 @@ class App : Application() {
         eventLog = FileEventLog(File(filesDir, "event-log.tsv"))
         themeRepository = ThemeRepository(this)
         languageRepository = LanguageRepository(this)
+        reviewPrompt = LocalReviewPrompt(this)
         setupRepository = SetupRepository(this)
         presetRoutes = LocalPresetRouteRepository(this)
         placeSearch = AndroidPlaceSearch(this)
