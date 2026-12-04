@@ -188,8 +188,10 @@ class TripService : Service() {
             .putExtra(MainActivity.EXTRA_STATION_ID, station.id)
             .putExtra(MainActivity.EXTRA_END_TRIP, true)
 
-    private fun NotificationCompat.Builder.addOffRouteActions(event: TripEvent.OffRoute?): NotificationCompat.Builder {
+    private fun NotificationCompat.Builder.addOffRoute(event: TripEvent.OffRoute?): NotificationCompat.Builder {
         if (event == null) return this
+        setSmallIcon(R.drawable.ic_warning)
+        setColor(getColor(R.color.off_route))
         val newRoute = Intent(this@TripService, TripService::class.java)
             .setAction(ACTION_NEW_ROUTE)
             .putExtra(EXTRA_STATION_ID, event.station.id)
@@ -235,7 +237,7 @@ class TripService : Service() {
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
             .setContentIntent(openAppIntent())
-            .addOffRouteActions(offRoute)
+            .addOffRoute(offRoute)
             .addAction(0, getString(R.string.trip_end), endIntent())
         if (state != null) {
             val strip = TripStrip.of(state.route, state.current)
@@ -291,7 +293,7 @@ class TripService : Service() {
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
             .setAutoCancel(true)
             .setContentIntent(openAppIntent())
-            .addOffRouteActions(offRoute)
+            .addOffRoute(offRoute)
             .build()
 
     private fun openAppIntent(): PendingIntent = PendingIntent.getActivity(

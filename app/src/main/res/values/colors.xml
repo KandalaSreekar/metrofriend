@@ -4,4 +4,5 @@
     <color name="bubble_icon">#FFFFFFFF</color>
     <color name="bubble_dismiss_target">#CC202124</color>
     <color name="bubble_dismiss_active">#FFD93025</color>
+    <color name="off_route">#B3261E</color>
 </resources>
