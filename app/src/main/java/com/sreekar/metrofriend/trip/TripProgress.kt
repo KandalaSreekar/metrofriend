@@ -3,6 +3,8 @@ package com.sreekar.metrofriend.trip
 import com.sreekar.metrofriend.data.StopReminder
 import com.sreekar.metrofriend.stations.MetroRoute
 import com.sreekar.metrofriend.stations.MetroStation
+import com.sreekar.metrofriend.stations.MetroStations
+import com.sreekar.metrofriend.stations.nearestWithin
 import com.sreekar.metrofriend.stations.TransferKey
 import com.sreekar.metrofriend.stations.transferAfter
 
@@ -13,8 +15,9 @@ data class TripAlert(
     val transfer: TransferKey? = null,
     val call: String? = null,
     val atStation: Boolean = false,
+    val heading: String? = null,
 ) {
-    val title: String get() = if (atStation) "At ${station.name}" else "Next station: ${station.name}"
+    val title: String get() = heading ?: if (atStation) "At ${station.name}" else "Next station: ${station.name}"
     val message: String get() = "$title. $detail"
 }
 
@@ -28,6 +31,9 @@ sealed interface TripEvent {
     ) : TripEvent
     data class Alert(val alert: TripAlert) : TripEvent
     data class Arrived(val destination: MetroStation, val missed: Int) : TripEvent
+    data class OffRoute(val alert: TripAlert, val destination: MetroStation) : TripEvent {
+        val station: MetroStation get() = alert.station
+    }
 }
 
 class TripProgress(
@@ -42,8 +48,11 @@ class TripProgress(
         private set
     var arrived: Boolean = false
         private set
+    private var offRouteAt: String? = null
+    private var offRouteAlerts = 0
 
     fun onLocation(latitude: Double, longitude: Double): List<TripEvent> {
+        offRoute(latitude, longitude)?.let { return listOf(it) }
         if (arrived) return emptyList()
         val match = path.withIndex()
             .filter { it.index >= reachedIndex }
@@ -54,6 +63,23 @@ class TripProgress(
         val events = match?.let { advanceTo(it.index) }.orEmpty()
         if (arrived) return events
         return events + approachAlerts(latitude, longitude)
+    }
+
+    private fun offRoute(latitude: Double, longitude: Double): TripEvent? {
+        if (offRouteAlerts >= MAX_OFF_ROUTE_ALERTS) return null
+        val station = MetroStations.all.nearestWithin(latitude, longitude, matchRadiusMeters) ?: return null
+        val ahead = path.drop(reachedIndex)
+        if (station.id == offRouteAt || ahead.any { it.id == station.id }) return null
+        if (ahead.any { it.distanceMetersTo(latitude, longitude) <= matchRadiusMeters }) return null
+        offRouteAt = station.id
+        offRouteAlerts++
+        val alert = TripAlert(
+            alertAtIndex = reachedIndex,
+            station = station,
+            detail = "You are at ${station.name}. Your last station on the route was ${path[reachedIndex].name}.",
+            heading = "You are off your route",
+        )
+        return TripEvent.OffRoute(alert, path.last())
     }
 
     private fun approachAlerts(latitude: Double, longitude: Double): List<TripEvent> {
@@ -140,5 +166,6 @@ class TripProgress(
     companion object {
         const val MATCH_RADIUS_METERS = 250.0
         const val DEPARTURE_METERS = 200.0
+        const val MAX_OFF_ROUTE_ALERTS = 2
     }
 }

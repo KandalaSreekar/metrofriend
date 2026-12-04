@@ -133,6 +133,9 @@
     <string name="trip_notification_next">Next: %1$s · Arrive about %2$s</string>
     <string name="trip_notification_arrive">Arrive about %1$s</string>
     <string name="trip_end">End trip</string>
+    <string name="trip_off_route_label">Check your route</string>
+    <string name="trip_new_route">New route</string>
+    <string name="trip_change_destination">Change destination</string>
     <string name="trip_arrived_title">You have arrived at %1$s</string>
     <string name="trip_arrived_body">MetroFriend ended the trip.</string>
     <string name="channel_trip_progress">Trip progress</string>

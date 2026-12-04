@@ -82,7 +82,7 @@ class RoutePlannerTest {
     }
 
     @Test
-    fun locationAwayFromRouteDoesNothingAndProgressNeverGoesBack() {
+    fun goingBackIsOffRouteAndProgressNeverGoesBack() {
         val route = RoutePlanner.plan("miyapur", "ameerpet")!!
         val trip = TripProgress(route)
         trip.start()
@@ -92,7 +92,7 @@ class RoutePlannerTest {
         assertEquals(3, progress.index)
         assertEquals(2, progress.missed)
         val jntu = MetroStations.require("jntu-college")
-        assertTrue(trip.onLocation(jntu.latitude, jntu.longitude).isEmpty())
+        assertEquals("jntu-college", trip.onLocation(jntu.latitude, jntu.longitude).filterIsInstance<TripEvent.OffRoute>().single().station.id)
         assertTrue(trip.onLocation(17.0, 78.0).isEmpty())
         assertEquals(3, trip.reachedIndex)
     }

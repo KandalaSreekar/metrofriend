@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleIntent(intent)
+        handleIntent(intent, fresh = savedInstanceState == null)
         val app = application as App
 
         setContent {
@@ -79,9 +79,15 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
-    private fun handleIntent(intent: Intent?) {
+    private fun handleIntent(intent: Intent?, fresh: Boolean = true) {
         when (intent?.action) {
-            ACTION_WHERE_TO -> whereToRequest.value = intent.getStringExtra(EXTRA_STATION_ID).orEmpty()
+            ACTION_WHERE_TO -> {
+                val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+                if (fresh && !fromHistory && intent.getBooleanExtra(EXTRA_END_TRIP, false)) {
+                    (application as App).tripManager.stop()
+                }
+                whereToRequest.value = intent.getStringExtra(EXTRA_STATION_ID).orEmpty()
+            }
             ACTION_EDIT_GUIDE -> guideRequest.value = intent.getStringExtra(EXTRA_GUIDE_KEY)
         }
     }
@@ -89,6 +95,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val ACTION_WHERE_TO = "com.sreekar.metrofriend.action.WHERE_TO"
         const val EXTRA_STATION_ID = "com.sreekar.metrofriend.extra.STATION_ID"
+        const val EXTRA_END_TRIP = "com.sreekar.metrofriend.extra.END_TRIP"
         const val ACTION_EDIT_GUIDE = "com.sreekar.metrofriend.action.EDIT_GUIDE"
         const val EXTRA_GUIDE_KEY = "com.sreekar.metrofriend.extra.GUIDE_KEY"
     }

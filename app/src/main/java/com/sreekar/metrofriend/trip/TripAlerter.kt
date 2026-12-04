@@ -65,7 +65,7 @@ class TripAlerter(
         withTts { messages.forEach { synthesize(it) } }
     }
 
-    fun alert(alert: TripAlert) {
+    fun alert(alert: TripAlert, onNewRoute: (() -> Unit)? = null, onChangeDestination: (() -> Unit)? = null) {
         release()
         hasFocus = audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         vibrate()
@@ -93,11 +93,18 @@ class TripAlerter(
                                 openGuide(key)
                             }
                         },
+                        onNewRoute = onNewRoute?.let(::releasing),
+                        onChangeDestination = onChangeDestination?.let(::releasing),
                     )
                 }
             }
         }
         handler.postDelayed(releaseRunnable, AUTO_RELEASE_MS)
+    }
+
+    private fun releasing(action: () -> Unit): () -> Unit = {
+        release()
+        action()
     }
 
     private fun dial(number: String) {

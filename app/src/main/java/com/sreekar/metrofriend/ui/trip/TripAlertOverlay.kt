@@ -50,6 +50,8 @@ fun TripAlertOverlay(
     callNumber: String? = null,
     onCall: (String) -> Unit = {},
     onAddGuide: (() -> Unit)? = null,
+    onNewRoute: (() -> Unit)? = null,
+    onChangeDestination: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Box(
@@ -77,7 +79,8 @@ fun TripAlertOverlay(
                         }
                     }
                     Spacer(Modifier.height(20.dp))
-                    Text(stringResource(R.string.trip_alert_label), style = MaterialTheme.typography.labelLarge, color = colors.primary)
+                    val label = if (onNewRoute != null) R.string.trip_off_route_label else R.string.trip_alert_label
+                    Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = colors.primary)
                     Spacer(Modifier.height(8.dp))
                     Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(8.dp))
@@ -101,8 +104,26 @@ fun TripAlertOverlay(
                     }
                     Spacer(Modifier.height(12.dp))
                 }
-                Button(onClick = onOk, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                    Text(stringResource(R.string.trip_alert_ok), style = MaterialTheme.typography.titleMedium)
+                if (onNewRoute != null) {
+                    Button(onClick = onNewRoute, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                        Text(stringResource(R.string.trip_new_route), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
+                if (onChangeDestination != null) {
+                    FilledTonalButton(onClick = onChangeDestination, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                        Text(stringResource(R.string.trip_change_destination), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
+                if (onNewRoute == null) {
+                    Button(onClick = onOk, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                        Text(stringResource(R.string.trip_alert_ok), style = MaterialTheme.typography.titleMedium)
+                    }
+                } else {
+                    TextButton(onClick = onOk, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.trip_alert_ok))
+                    }
                 }
                 if (onAddGuide != null) {
                     Spacer(Modifier.height(4.dp))

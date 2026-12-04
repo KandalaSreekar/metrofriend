@@ -81,7 +81,7 @@ class TripManager(context: Context, private val log: EventLog) {
                 is TripEvent.Progress -> _state.value =
                     TripState(trip.route, event.current, event.next, event.stopsLeft, arrivalAt(trip.route, event.index))
                 is TripEvent.Arrived -> clear()
-                is TripEvent.Alert -> Unit
+                is TripEvent.Alert, is TripEvent.OffRoute -> Unit
             }
         }
     }
