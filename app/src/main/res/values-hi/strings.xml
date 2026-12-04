@@ -169,6 +169,10 @@
     <string name="map_full_title">मेट्रो नक्शा</string>
     <string name="map_open_full">पूरा नक्शा खोलें</string>
     <string name="map_full_hint">ज़्यादा स्टेशनों के नाम देखने के लिए दो उँगलियों से ज़ूम करें। रीसेट करने के लिए दो बार टैप करें।</string>
+    <string name="settings_feedback_button">फ़ीडबैक भेजें</string>
+    <string name="feedback_subject">MetroFriend फ़ीडबैक</string>
+    <string name="feedback_prompt">अपना फ़ीडबैक यहाँ लिखें। समस्याएँ ठीक करने में मदद के लिए MetroFriend ने नीचे कुछ जानकारी जोड़ी है। आप इसे मिटा सकते हैं।</string>
+    <string name="feedback_no_email">इस फ़ोन पर कोई ईमेल ऐप नहीं है। अपना फ़ीडबैक %1$s पर भेजें।</string>
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="language_english">अंग्रेज़ी</string>
     <string name="language_hindi">हिन्दी</string>

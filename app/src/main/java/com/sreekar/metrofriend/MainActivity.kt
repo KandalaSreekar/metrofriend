@@ -37,6 +37,7 @@ import com.sreekar.metrofriend.ui.map.FullMapScreen
 import com.sreekar.metrofriend.ui.review.openPlayListing
 import com.sreekar.metrofriend.ui.review.ShareQrScreen
 import com.sreekar.metrofriend.ui.review.requestPlayReview
+import com.sreekar.metrofriend.ui.review.sendFeedback
 import com.sreekar.metrofriend.ui.review.sendShareLink
 import com.sreekar.metrofriend.ui.review.shareAvailable
 import com.sreekar.metrofriend.ui.routes.EditRouteScreen
@@ -218,6 +219,10 @@ private fun Root(
                     onRate = {
                         app.eventLog.add("REVIEW", "Rate on Google Play tapped in Settings.")
                         openPlayListing(context)
+                    },
+                    onFeedback = {
+                        app.eventLog.add("FEEDBACK", "Send feedback tapped in Settings.")
+                        sendFeedback(context)
                     },
                     onShareLink = if (shareAvailable(context)) {
                         {

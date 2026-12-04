@@ -170,6 +170,11 @@
     <string name="map_full_title">Metro map</string>
     <string name="map_open_full">Open full map</string>
     <string name="map_full_hint">Pinch to zoom in and see more station names. Double-tap to reset.</string>
+    <string name="settings_feedback_button">Send feedback</string>
+    <string name="feedback_subject">MetroFriend feedback</string>
+    <string name="feedback_prompt">Write your feedback here. MetroFriend added the details below to help fix problems. You can delete them.</string>
+    <string name="feedback_no_email">No email app on this phone. Send your feedback to %1$s.</string>
+    <string name="feedback_details" translatable="false">---\nApp version: %1$s\nAndroid: %2$s\nPhone: %3$s\nLanguage: %4$s</string>
     <string name="language_system">Phone language</string>
     <string name="language_english">English</string>
     <string name="language_hindi">Hindi</string>

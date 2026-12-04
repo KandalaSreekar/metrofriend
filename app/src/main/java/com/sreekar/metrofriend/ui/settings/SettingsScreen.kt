@@ -80,6 +80,7 @@ fun SettingsScreen(
     language: AppLanguage,
     onLanguage: (AppLanguage) -> Unit,
     onRate: () -> Unit,
+    onFeedback: () -> Unit,
     onShareLink: (() -> Unit)?,
     onShowQr: (() -> Unit)?,
     onBack: () -> Unit,
@@ -151,6 +152,7 @@ fun SettingsScreen(
                     if (onShareLink != null && onShowQr != null) {
                         OutlinedButton(onClick = { shareChoice = true }) { Text(stringResource(R.string.settings_share_button)) }
                     }
+                    OutlinedButton(onClick = onFeedback) { Text(stringResource(R.string.settings_feedback_button)) }
                 }
             }
         }

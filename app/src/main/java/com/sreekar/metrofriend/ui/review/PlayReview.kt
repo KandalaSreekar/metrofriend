@@ -5,6 +5,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.os.Build
+import android.widget.Toast
 import androidx.core.net.toUri
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.sreekar.metrofriend.R
@@ -13,6 +15,7 @@ import com.sreekar.metrofriend.data.ReviewPrompt
 
 private const val PLAY_PACKAGE = "com.sreekar.metrofriend"
 private const val PUBLIC_ON_PLAY = false
+private const val FEEDBACK_EMAIL = "ksreekar408@gmail.com"
 
 fun shareAvailable(context: Context): Boolean =
     PUBLIC_ON_PLAY || context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
@@ -41,6 +44,26 @@ fun requestPlayReview(activity: Activity, prompt: ReviewPrompt, log: EventLog) {
             log.add("REVIEW", "Review flow finished. MetroFriend does not ask again.")
             prompt.finish(asked = true)
         }
+    }
+}
+
+fun sendFeedback(context: Context) {
+    val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+    val details = context.getString(
+        R.string.feedback_details,
+        version,
+        Build.VERSION.RELEASE,
+        "${Build.MANUFACTURER} ${Build.MODEL}",
+        context.resources.configuration.locales[0].toLanguageTag(),
+    )
+    val email = Intent(Intent.ACTION_SENDTO, "mailto:".toUri())
+        .putExtra(Intent.EXTRA_EMAIL, arrayOf(FEEDBACK_EMAIL))
+        .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.feedback_subject))
+        .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.feedback_prompt) + "\n\n\n" + details)
+    try {
+        context.startActivity(email)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, context.getString(R.string.feedback_no_email, FEEDBACK_EMAIL), Toast.LENGTH_LONG).show()
     }
 }
 
