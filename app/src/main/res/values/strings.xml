@@ -167,6 +167,9 @@
     <string name="share_message">Try MetroFriend for the Hyderabad Metro. It alerts you before your stop, it is free, and it works without internet. %1$s</string>
     <string name="share_qr_help">Ask your friend to point their phone camera at this code. It opens MetroFriend on Google Play.</string>
     <string name="share_qr_description">QR code with the Google Play link to MetroFriend</string>
+    <string name="map_full_title">Metro map</string>
+    <string name="map_open_full">Open full map</string>
+    <string name="map_full_hint">Pinch to zoom in and see more station names. Double-tap to reset.</string>
     <string name="language_system">Phone language</string>
     <string name="language_english">English</string>
     <string name="language_hindi">Hindi</string>

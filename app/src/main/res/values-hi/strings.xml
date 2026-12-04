@@ -166,6 +166,9 @@
     <string name="share_message">हैदराबाद मेट्रो के लिए MetroFriend आज़माएँ। यह आपके स्टॉप से पहले अलर्ट करता है, यह मुफ़्त है, और यह बिना इंटरनेट के काम करता है। %1$s</string>
     <string name="share_qr_help">अपने दोस्त से कहें कि वे अपने फ़ोन का कैमरा इस कोड पर रखें। इससे Google Play पर MetroFriend खुलता है।</string>
     <string name="share_qr_description">MetroFriend के Google Play लिंक वाला QR कोड</string>
+    <string name="map_full_title">मेट्रो नक्शा</string>
+    <string name="map_open_full">पूरा नक्शा खोलें</string>
+    <string name="map_full_hint">ज़्यादा स्टेशनों के नाम देखने के लिए दो उँगलियों से ज़ूम करें। रीसेट करने के लिए दो बार टैप करें।</string>
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="language_english">अंग्रेज़ी</string>
     <string name="language_hindi">हिन्दी</string>

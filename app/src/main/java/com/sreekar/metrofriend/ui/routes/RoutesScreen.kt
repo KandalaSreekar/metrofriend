@@ -71,6 +71,7 @@ fun RoutesScreen(
     onFixSetup: () -> Unit,
     onOpenLog: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenMap: () -> Unit,
     onEditGuide: (TransferKey) -> Unit = {},
 ) {
     Scaffold(
@@ -91,6 +92,7 @@ fun RoutesScreen(
             Modifier.fillMaxWidth().height(300.dp).padding(horizontal = 16.dp),
             route = trip?.route,
             interactive = true,
+            onExpand = onOpenMap,
         )
         LazyColumn(
             Modifier.fillMaxWidth().weight(1f),

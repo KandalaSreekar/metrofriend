@@ -13,10 +13,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,7 +45,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
@@ -59,6 +65,7 @@ import com.sreekar.metrofriend.stations.MetroStations
 
 private const val MAX_ZOOM = 6f
 private const val LABEL_ALL_ZOOM = 2.5f
+private val EXPAND_BUTTON_AREA = 56.dp
 
 private data class MapColors(
     val background: Color,
@@ -78,6 +85,8 @@ fun MetroMap(
     from: MetroStation? = route?.from,
     to: MetroStation? = route?.to,
     interactive: Boolean = false,
+    labelAll: Boolean = false,
+    onExpand: (() -> Unit)? = null,
 ) {
     val target = MetroMapGeometry.focus(route, from, to)
     val camera = remember { Animatable(MetroMapGeometry.network, Rect.VectorConverter) }
@@ -127,58 +136,76 @@ fun MetroMap(
         stringResource(R.string.map_description)
     }
 
+    val buttonArea = with(LocalDensity.current) { EXPAND_BUTTON_AREA.toPx() }
     Column(modifier) {
         Surface(Modifier.fillMaxWidth().weight(1f), shape = MaterialTheme.shapes.large, color = colors.background) {
-            Canvas(
-                Modifier
-                    .fillMaxSize()
-                    .semantics { contentDescription = description }
-                    .then(
-                        if (interactive) {
-                            Modifier
-                                .pointerInput(Unit) {
-                                    detectTransformGestures { centroid, panChange, zoomChange, _ ->
-                                        val center = Offset(size.width / 2f, size.height / 2f)
-                                        val newZoom = (zoom * zoomChange).coerceIn(1f, MAX_ZOOM)
-                                        val moved = centroid + panChange - center - (centroid - center - pan) * (newZoom / zoom)
-                                        val maxX = size.width * (newZoom - 1) / 2
-                                        val maxY = size.height * (newZoom - 1) / 2
-                                        zoom = newZoom
-                                        pan = Offset(moved.x.coerceIn(-maxX, maxX), moved.y.coerceIn(-maxY, maxY))
+            Box {
+                Canvas(
+                    Modifier
+                        .fillMaxSize()
+                        .semantics { contentDescription = description }
+                        .then(
+                            if (interactive) {
+                                Modifier
+                                    .pointerInput(Unit) {
+                                        detectTransformGestures { centroid, panChange, zoomChange, _ ->
+                                            val center = Offset(size.width / 2f, size.height / 2f)
+                                            val newZoom = (zoom * zoomChange).coerceIn(1f, MAX_ZOOM)
+                                            val moved = centroid + panChange - center - (centroid - center - pan) * (newZoom / zoom)
+                                            val maxX = size.width * (newZoom - 1) / 2
+                                            val maxY = size.height * (newZoom - 1) / 2
+                                            zoom = newZoom
+                                            pan = Offset(moved.x.coerceIn(-maxX, maxX), moved.y.coerceIn(-maxY, maxY))
+                                        }
                                     }
-                                }
-                                .pointerInput(Unit) {
-                                    detectTapGestures(onDoubleTap = {
-                                        zoom = 1f
-                                        pan = Offset.Zero
-                                    })
-                                }
+                                    .pointerInput(Unit) {
+                                        detectTapGestures(onDoubleTap = {
+                                            zoom = 1f
+                                            pan = Offset.Zero
+                                        })
+                                    }
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
+                    val transform = MapTransform(camera.value, size)
+                    val screenCenter = Offset(size.width / 2, size.height / 2)
+                    val toScreenPoint = { point: Offset -> (transform.toScreen(point) - screenCenter) * zoom + screenCenter + pan }
+                    val toScreen = { station: MetroStation -> toScreenPoint(MetroMapGeometry.position(station)) }
+                    drawNetwork(toScreen, dimmed = route != null, colors)
+                    val lit = route?.let { drawRoute(it, toScreenPoint, progress.value, colors) }.orEmpty()
+                    val labels = placeLabels(
+                        stations = labelledStations(route, from, to, labelAll || zoom >= LABEL_ALL_ZOOM),
+                        toScreen = toScreen,
+                        textMeasurer = textMeasurer,
+                        style = labelStyle,
+                        emphasis = setOfNotNull(from, to),
+                        anySide = labelAll,
+                        reserved = if (onExpand != null) {
+                            val start = if (layoutDirection == LayoutDirection.Rtl) 0f else size.width - buttonArea
+                            listOf(Rect(start, 0f, start + buttonArea, buttonArea))
                         } else {
-                            Modifier
+                            emptyList()
                         },
-                    ),
-            ) {
-                val transform = MapTransform(camera.value, size)
-                val screenCenter = Offset(size.width / 2, size.height / 2)
-                val toScreenPoint = { point: Offset -> (transform.toScreen(point) - screenCenter) * zoom + screenCenter + pan }
-                val toScreen = { station: MetroStation -> toScreenPoint(MetroMapGeometry.position(station)) }
-                drawNetwork(toScreen, dimmed = route != null, colors)
-                val lit = route?.let { drawRoute(it, toScreenPoint, progress.value, colors) }.orEmpty()
-                val labels = placeLabels(
-                    stations = labelledStations(route, from, to, zoom >= LABEL_ALL_ZOOM),
-                    toScreen = toScreen,
-                    textMeasurer = textMeasurer,
-                    style = labelStyle,
-                    emphasis = setOfNotNull(from, to),
-                )
-                drawDirectionArrows(
-                    points = lit,
-                    color = colors.arrow,
-                    blockedAreas = labels.map { it.box },
-                    blockedPoints = route?.path?.filter { it in MetroMapGeometry.interchanges }?.map(toScreen).orEmpty(),
-                )
-                drawMarkers(from, to, toScreen, fromMarker.value, toMarker.value, pulse, colors)
-                labels.forEach { drawLabel(it, colors) }
+                    )
+                    drawDirectionArrows(
+                        points = lit,
+                        color = colors.arrow,
+                        blockedAreas = labels.map { it.box },
+                        blockedPoints = route?.path?.filter { it in MetroMapGeometry.interchanges }?.map(toScreen).orEmpty(),
+                    )
+                    drawMarkers(from, to, toScreen, fromMarker.value, toMarker.value, pulse, colors)
+                    labels.forEach { drawLabel(it, colors) }
+                }
+                if (onExpand != null) {
+                    FilledTonalIconButton(
+                        onClick = onExpand,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_fullscreen), contentDescription = stringResource(R.string.map_open_full))
+                    }
+                }
             }
         }
         Text(
@@ -339,6 +366,8 @@ private fun DrawScope.placeLabels(
     textMeasurer: TextMeasurer,
     style: TextStyle,
     emphasis: Set<MetroStation>,
+    anySide: Boolean,
+    reserved: List<Rect>,
 ): List<PlacedLabel> {
     val gap = 10.dp.toPx()
     val padX = 4.dp.toPx()
@@ -354,10 +383,19 @@ private fun DrawScope.placeLabels(
         val width = layout.size.width
         val height = layout.size.height
         val y = (point.y - height / 2f).coerceIn(padY, size.height - height - padY)
-        val box = listOf(point.x + gap, point.x - gap - width)
-            .map { x -> Rect(x - padX, y - padY, x + width + padX, y + height + padY) }
-            .filter { it.left >= 0f && it.right <= size.width }
-            .firstOrNull { candidate -> placed.none { it.box.overlaps(candidate) } }
+        val sides = listOf(Offset(point.x + gap, y), Offset(point.x - gap - width, y))
+        val aboveBelow = if (anySide) {
+            listOf(
+                Offset(point.x - width / 2f, point.y - gap - height),
+                Offset(point.x - width / 2f, point.y + gap),
+            )
+        } else {
+            emptyList()
+        }
+        val box = (sides + aboveBelow)
+            .map { o -> Rect(o.x - padX, o.y - padY, o.x + width + padX, o.y + height + padY) }
+            .filter { it.left >= 0f && it.right <= size.width && it.top >= 0f && it.bottom <= size.height }
+            .firstOrNull { candidate -> placed.none { it.box.overlaps(candidate) } && reserved.none { it.overlaps(candidate) } }
             ?: return@forEach
         placed += PlacedLabel(layout, box, Offset(box.left + padX, box.top + padY))
     }

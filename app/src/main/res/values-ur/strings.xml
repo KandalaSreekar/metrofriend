@@ -166,6 +166,9 @@
     <string name="share_message">حیدرآباد میٹرو کے لیے MetroFriend آزمائیں۔ یہ آپ کے اسٹاپ سے پہلے الرٹ کرتا ہے، یہ مفت ہے، اور یہ انٹرنیٹ کے بغیر کام کرتا ہے۔ %1$s</string>
     <string name="share_qr_help">اپنے دوست سے کہیں کہ وہ اپنے فون کا کیمرہ اس کوڈ کی طرف کریں۔ اس سے Google Play پر MetroFriend کھلتا ہے۔</string>
     <string name="share_qr_description">MetroFriend کے Google Play لنک والا QR کوڈ</string>
+    <string name="map_full_title">میٹرو کا نقشہ</string>
+    <string name="map_open_full">پورا نقشہ کھولیں</string>
+    <string name="map_full_hint">مزید اسٹیشنوں کے نام دیکھنے کے لیے دو انگلیوں سے زوم کریں۔ ری سیٹ کرنے کے لیے دو بار ٹیپ کریں۔</string>
     <string name="language_system">فون کی زبان</string>
     <string name="language_english">انگریزی</string>
     <string name="language_hindi">ہندی</string>

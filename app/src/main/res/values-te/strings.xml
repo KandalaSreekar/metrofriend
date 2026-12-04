@@ -166,6 +166,9 @@
     <string name="share_message">హైదరాబాద్ మెట్రో కోసం MetroFriend వాడి చూడండి. ఇది మీ స్టాప్‌కు ముందు అలర్ట్ చేస్తుంది, ఇది ఉచితం, మరియు ఇంటర్నెట్ లేకుండా పనిచేస్తుంది. %1$s</string>
     <string name="share_qr_help">మీ స్నేహితుడిని వారి ఫోన్ కెమెరాను ఈ కోడ్ వైపు చూపమని చెప్పండి. ఇది Google Play లో MetroFriend ను తెరుస్తుంది.</string>
     <string name="share_qr_description">MetroFriend Google Play లింక్ ఉన్న QR కోడ్</string>
+    <string name="map_full_title">మెట్రో మ్యాప్</string>
+    <string name="map_open_full">పూర్తి మ్యాప్ తెరవండి</string>
+    <string name="map_full_hint">మరిన్ని స్టేషన్ పేర్లు చూడటానికి రెండు వేళ్లతో జూమ్ చేయండి. రీసెట్ చేయడానికి రెండుసార్లు నొక్కండి.</string>
     <string name="language_system">ఫోన్ భాష</string>
     <string name="language_english">ఇంగ్లీష్</string>
     <string name="language_hindi">హిందీ</string>

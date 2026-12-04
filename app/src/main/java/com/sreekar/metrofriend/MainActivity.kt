@@ -33,6 +33,7 @@ import com.sreekar.metrofriend.stations.TransferKey
 import com.sreekar.metrofriend.ui.guide.GuideEditorScreen
 import com.sreekar.metrofriend.tracking.StationTracker
 import com.sreekar.metrofriend.ui.log.TripLogScreen
+import com.sreekar.metrofriend.ui.map.FullMapScreen
 import com.sreekar.metrofriend.ui.review.openPlayListing
 import com.sreekar.metrofriend.ui.review.ShareQrScreen
 import com.sreekar.metrofriend.ui.review.requestPlayReview
@@ -54,6 +55,7 @@ private sealed interface Screen {
     data object Log : Screen
     data object Settings : Screen
     data object ShareQr : Screen
+    data object FullMap : Screen
     data class EditGuide(val key: TransferKey, val back: Screen) : Screen
 }
 
@@ -62,6 +64,7 @@ private val ScreenSaver = Saver<Screen, String>(
         when (it) {
             Screen.Settings -> "settings"
             Screen.ShareQr -> "share_qr"
+            Screen.FullMap -> "full_map"
             else -> "routes"
         }
     },
@@ -69,6 +72,7 @@ private val ScreenSaver = Saver<Screen, String>(
         when (it) {
             "settings" -> Screen.Settings
             "share_qr" -> Screen.ShareQr
+            "full_map" -> Screen.FullMap
             else -> Screen.Routes
         }
     },
@@ -198,7 +202,9 @@ private fun Root(
                 onFixSetup = { screen = Screen.Setup },
                 onOpenLog = { screen = Screen.Log },
                 onOpenSettings = { screen = Screen.Settings },
+                onOpenMap = { screen = Screen.FullMap },
             )
+            Screen.FullMap -> FullMapScreen(onBack = { screen = Screen.Routes })
             Screen.Settings -> {
                 val language by app.languageRepository.language.collectAsStateWithLifecycle()
                 SettingsScreen(
