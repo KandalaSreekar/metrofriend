@@ -4,12 +4,28 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import androidx.core.net.toUri
 import com.google.android.play.core.review.ReviewManagerFactory
+import com.sreekar.metrofriend.R
 import com.sreekar.metrofriend.data.EventLog
 import com.sreekar.metrofriend.data.ReviewPrompt
 
 private const val PLAY_PACKAGE = "com.sreekar.metrofriend"
+private const val PUBLIC_ON_PLAY = false
+
+fun shareAvailable(context: Context): Boolean =
+    PUBLIC_ON_PLAY || context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+private fun sharedPlayLink(campaign: String) =
+    "https://play.google.com/store/apps/details?id=$PLAY_PACKAGE&referrer=utm_source%3Dapp_share%26utm_campaign%3D$campaign"
+
+fun sendShareLink(context: Context) {
+    val send = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_message, sharedPlayLink("link")))
+    context.startActivity(Intent.createChooser(send, context.getString(R.string.share_title)))
+}
 
 fun requestPlayReview(activity: Activity, prompt: ReviewPrompt, log: EventLog) {
     if (!prompt.tryBegin()) return

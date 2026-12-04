@@ -2,6 +2,17 @@ package com.sreekar.metrofriend.ui.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,7 +72,7 @@ private val AppLanguage.localName: Int?
         AppLanguage.URDU -> R.string.language_urdu
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     themeMode: ThemeMode,
@@ -69,9 +80,19 @@ fun SettingsScreen(
     language: AppLanguage,
     onLanguage: (AppLanguage) -> Unit,
     onRate: () -> Unit,
+    onShareLink: (() -> Unit)?,
+    onShowQr: (() -> Unit)?,
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
+    var shareChoice by remember { mutableStateOf(false) }
+    if (shareChoice && onShareLink != null && onShowQr != null) {
+        ShareChoiceDialog(
+            onShareLink = { shareChoice = false; onShareLink() },
+            onShowQr = { shareChoice = false; onShowQr() },
+            onDismiss = { shareChoice = false },
+        )
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -125,7 +146,12 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FilledTonalButton(onClick = onRate) { Text(stringResource(R.string.settings_rate_button)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton(onClick = onRate) { Text(stringResource(R.string.settings_rate_button)) }
+                    if (onShareLink != null && onShowQr != null) {
+                        OutlinedButton(onClick = { shareChoice = true }) { Text(stringResource(R.string.settings_share_button)) }
+                    }
+                }
             }
         }
     }
@@ -149,5 +175,35 @@ private fun LanguageRow(language: AppLanguage, selected: Boolean, onClick: () ->
                 Text(local, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+}
+
+@Composable
+private fun ShareChoiceDialog(onShareLink: () -> Unit, onShowQr: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.share_title)) },
+        text = {
+            Column {
+                ShareOption(R.string.share_send_link, R.string.share_send_link_help, onShareLink)
+                ShareOption(R.string.share_show_qr, R.string.share_show_qr_help, onShowQr)
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun ShareOption(@StringRes title: Int, @StringRes help: Int, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = onClick, role = Role.Button)
+            .padding(vertical = 12.dp, horizontal = 8.dp),
+    ) {
+        Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

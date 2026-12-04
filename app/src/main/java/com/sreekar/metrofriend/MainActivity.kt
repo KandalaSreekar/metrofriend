@@ -34,7 +34,10 @@ import com.sreekar.metrofriend.ui.guide.GuideEditorScreen
 import com.sreekar.metrofriend.tracking.StationTracker
 import com.sreekar.metrofriend.ui.log.TripLogScreen
 import com.sreekar.metrofriend.ui.review.openPlayListing
+import com.sreekar.metrofriend.ui.review.ShareQrScreen
 import com.sreekar.metrofriend.ui.review.requestPlayReview
+import com.sreekar.metrofriend.ui.review.sendShareLink
+import com.sreekar.metrofriend.ui.review.shareAvailable
 import com.sreekar.metrofriend.ui.routes.EditRouteScreen
 import com.sreekar.metrofriend.ui.routes.RoutesScreen
 import com.sreekar.metrofriend.ui.settings.SettingsScreen
@@ -50,12 +53,25 @@ private sealed interface Screen {
     data object Setup : Screen
     data object Log : Screen
     data object Settings : Screen
+    data object ShareQr : Screen
     data class EditGuide(val key: TransferKey, val back: Screen) : Screen
 }
 
 private val ScreenSaver = Saver<Screen, String>(
-    save = { if (it == Screen.Settings) "settings" else "routes" },
-    restore = { if (it == "settings") Screen.Settings else Screen.Routes },
+    save = {
+        when (it) {
+            Screen.Settings -> "settings"
+            Screen.ShareQr -> "share_qr"
+            else -> "routes"
+        }
+    },
+    restore = {
+        when (it) {
+            "settings" -> Screen.Settings
+            "share_qr" -> Screen.ShareQr
+            else -> Screen.Routes
+        }
+    },
 )
 
 class MainActivity : ComponentActivity() {
@@ -197,9 +213,26 @@ private fun Root(
                         app.eventLog.add("REVIEW", "Rate on Google Play tapped in Settings.")
                         openPlayListing(context)
                     },
+                    onShareLink = if (shareAvailable(context)) {
+                        {
+                            app.eventLog.add("SHARE", "Send a link tapped in Settings.")
+                            sendShareLink(context)
+                        }
+                    } else {
+                        null
+                    },
+                    onShowQr = if (shareAvailable(context)) {
+                        {
+                            app.eventLog.add("SHARE", "QR code shown.")
+                            screen = Screen.ShareQr
+                        }
+                    } else {
+                        null
+                    },
                     onBack = { screen = Screen.Routes },
                 )
             }
+            Screen.ShareQr -> ShareQrScreen(onBack = { screen = Screen.Settings })
             Screen.Setup -> SetupScreen(onFinish = {
                 setupComplete = currentSetupState(context).complete
                 screen = Screen.Routes
