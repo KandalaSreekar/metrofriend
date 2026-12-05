@@ -10,7 +10,7 @@ Facts that the answers use:
 
 ## Privacy policy
 
-`https://ksreekarhyd.com/metrofriend/privacy`. Publish the page first.
+`https://ksreekarhyd.com/metrofriend/privacy/`
 
 ## App access
 
@@ -78,7 +78,7 @@ The bubble is useful only when the app is closed: users do not open a metro app 
 Geofences are active only between 6:00 and 23:00, when the metro runs. Location is compared with the station list on the phone and is never sent off the device; the app has no internet permission. Users see a prominent disclosure before the system permission request, and can turn the feature off at any time.
 ```
 
-**Video (30–60 s, unlisted YouTube link), shot list:**
+**Video:** https://www.youtube.com/watch?v=_t287Cx2ye8 (unlisted, 55 s). Shot list:
 1. Open MetroFriend. Show the setup screen and the disclosure screen, then tap Agree and choose "Allow all the time".
 2. Close the app (go to the home screen).
 3. Walk into a metro station, or record on the emulator with a test location at a station.
@@ -95,7 +95,7 @@ Trip progress. The user starts a trip, and a foreground service with an ongoing 
 ```
 
 - Why it must start at once and cannot be deferred: the alerts must fire at the right station during the ride; a delay means a missed stop.
-- Video (30–60 s, unlisted YouTube link), shot list:
+- Video: https://www.youtube.com/watch?v=EDqLevCHdk8 (unlisted, 56 s). Shot list:
   1. Start a trip from a saved route.
   2. Show the trip notification with the line strip and the arrival time.
   3. Show a change alert or the arrival alert.

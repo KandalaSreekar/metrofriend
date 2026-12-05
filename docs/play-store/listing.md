@@ -12,7 +12,7 @@ Copy these texts into Play Console → Grow users → Store presence → Main st
 | Tags | Public transit, Navigation |
 | Contact email | ksreekar408@gmail.com |
 | Website | https://ksreekarhyd.com/ |
-| Privacy policy | https://ksreekarhyd.com/metrofriend/privacy (not published yet) |
+| Privacy policy | https://ksreekarhyd.com/metrofriend/privacy/ |
 
 ## Short description (80)
 
