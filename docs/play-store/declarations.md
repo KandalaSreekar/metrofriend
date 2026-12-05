@@ -12,9 +12,9 @@ Facts that the answers use:
 
 `https://ksreekarhyd.com/metrofriend/privacy/`
 
-## App access
+## Sign in details (was App access)
 
-All functionality is available without special access. No login.
+Is any part of your app restricted? **No.** The app has no login, no payments and no codes. The share QR code is not an access restriction.
 
 ## Ads
 
