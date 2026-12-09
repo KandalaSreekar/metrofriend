@@ -4,10 +4,16 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +36,10 @@ import com.sreekar.metrofriend.stations.MetroStations
 import com.sreekar.metrofriend.data.ThemeMode
 import com.sreekar.metrofriend.stations.RoutePlanner
 import com.sreekar.metrofriend.stations.TransferKey
+import com.sreekar.metrofriend.ui.faq.FaqScreen
 import com.sreekar.metrofriend.ui.guide.GuideEditorScreen
+import com.sreekar.metrofriend.ui.home.HomeTab
+import com.sreekar.metrofriend.ui.home.HomeTabBar
 import com.sreekar.metrofriend.tracking.StationTracker
 import com.sreekar.metrofriend.ui.log.TripLogScreen
 import com.sreekar.metrofriend.ui.map.FullMapScreen
@@ -52,12 +61,10 @@ import com.sreekar.metrofriend.ui.trip.WhereToScreen
 private sealed interface Screen {
     data object Routes : Screen
     data class EditRoute(val preset: PresetRoute?) : Screen
-    data class WhereTo(val fromStationId: String?) : Screen
     data object Setup : Screen
     data object Log : Screen
     data object Settings : Screen
     data object ShareQr : Screen
-    data object FullMap : Screen
     data class EditGuide(val key: TransferKey, val back: Screen) : Screen
 }
 
@@ -66,7 +73,6 @@ private val ScreenSaver = Saver<Screen, String>(
         when (it) {
             Screen.Settings -> "settings"
             Screen.ShareQr -> "share_qr"
-            Screen.FullMap -> "full_map"
             else -> "routes"
         }
     },
@@ -74,7 +80,6 @@ private val ScreenSaver = Saver<Screen, String>(
         when (it) {
             "settings" -> Screen.Settings
             "share_qr" -> Screen.ShareQr
-            "full_map" -> Screen.FullMap
             else -> Screen.Routes
         }
     },
@@ -155,6 +160,8 @@ private fun Root(
     val trip by app.tripManager.state.collectAsStateWithLifecycle()
     val guides by app.transferGuides.guides.collectAsStateWithLifecycle()
     var screen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<Screen>(Screen.Routes) }
+    var tab by rememberSaveable { mutableStateOf(HomeTab.HOME) }
+    var findFromId by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     var setupComplete by remember { mutableStateOf(currentSetupState(context).complete) }
     var resumes by remember { mutableIntStateOf(0) }
@@ -164,8 +171,8 @@ private fun Root(
         onPauseOrDispose { }
     }
     val activity = LocalActivity.current
-    LaunchedEffect(resumes, screen, setupDone, trip == null) {
-        if (activity != null && setupDone && trip == null && screen == Screen.Routes) {
+    LaunchedEffect(resumes, screen, tab, setupDone, trip == null) {
+        if (activity != null && setupDone && trip == null && screen == Screen.Routes && tab == HomeTab.HOME) {
             requestPlayReview(activity, app.reviewPrompt, app.eventLog)
         }
     }
@@ -173,7 +180,9 @@ private fun Root(
     val request = whereToRequest.value
     LaunchedEffect(request) {
         if (request != null) {
-            screen = Screen.WhereTo(request.ifEmpty { null })
+            findFromId = request.ifEmpty { null }
+            tab = HomeTab.FIND
+            screen = Screen.Routes
             whereToRequest.value = null
         }
     }
@@ -192,24 +201,47 @@ private fun Root(
             app.setupRepository.markDone()
         })
         else -> when (val current = screen) {
-            Screen.Routes -> RoutesScreen(
-                presets = presets,
-                trip = trip,
-                setupComplete = setupComplete,
-                onWhereTo = { screen = Screen.WhereTo(null) },
-                onAdd = { screen = Screen.EditRoute(null) },
-                onEdit = { screen = Screen.EditRoute(it) },
-                onStart = { preset ->
-                    RoutePlanner.plan(preset.fromStationId, preset.toStationId)?.let { app.tripManager.start(it, preset.reminder) }
-                },
-                onEditGuide = { screen = Screen.EditGuide(it, Screen.Routes) },
-                onEndTrip = app.tripManager::stop,
-                onFixSetup = { screen = Screen.Setup },
-                onOpenLog = { screen = Screen.Log },
-                onOpenSettings = { screen = Screen.Settings },
-                onOpenMap = { screen = Screen.FullMap },
-            )
-            Screen.FullMap -> FullMapScreen(onBack = { screen = Screen.Routes })
+            Screen.Routes -> Column(Modifier.fillMaxSize()) {
+                if (tab != HomeTab.HOME) BackHandler { tab = HomeTab.HOME }
+                Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) {
+                    when (tab) {
+                        HomeTab.HOME -> RoutesScreen(
+                            presets = presets,
+                            trip = trip,
+                            setupComplete = setupComplete,
+                            onAdd = { screen = Screen.EditRoute(null) },
+                            onEdit = { screen = Screen.EditRoute(it) },
+                            onStart = { preset ->
+                                RoutePlanner.plan(preset.fromStationId, preset.toStationId)?.let { app.tripManager.start(it, preset.reminder) }
+                            },
+                            onEditGuide = { screen = Screen.EditGuide(it, Screen.Routes) },
+                            onEndTrip = app.tripManager::stop,
+                            onFixSetup = { screen = Screen.Setup },
+                            onOpenLog = { screen = Screen.Log },
+                            onOpenSettings = { screen = Screen.Settings },
+                            onOpenMap = { tab = HomeTab.MAP },
+                        )
+                        HomeTab.FIND -> WhereToScreen(
+                            initialFromId = findFromId,
+                            placeSearch = app.placeSearch,
+                            locationSource = app.locationSource,
+                            tripActive = trip != null,
+                            onStart = {
+                                app.tripManager.start(it)
+                                findFromId = null
+                                tab = HomeTab.HOME
+                            },
+                            onBack = null,
+                            guides = guides,
+                            photoFile = app.transferGuides::photoFile,
+                            onEditGuide = { screen = Screen.EditGuide(it, Screen.Routes) },
+                        )
+                        HomeTab.MAP -> FullMapScreen()
+                        HomeTab.FAQ -> FaqScreen()
+                    }
+                }
+                HomeTabBar(selected = tab, onSelect = { tab = it })
+            }
             Screen.Settings -> {
                 val language by app.languageRepository.language.collectAsStateWithLifecycle()
                 SettingsScreen(
@@ -263,20 +295,6 @@ private fun Root(
                 onDelete = {
                     app.presetRoutes.delete(it.id)
                     app.eventLog.add("ROUTE", "Route '${it.name}' deleted.")
-                    screen = Screen.Routes
-                },
-                onBack = { screen = Screen.Routes },
-                guides = guides,
-                photoFile = app.transferGuides::photoFile,
-                onEditGuide = { screen = Screen.EditGuide(it, current) },
-            )
-            is Screen.WhereTo -> WhereToScreen(
-                initialFromId = current.fromStationId,
-                placeSearch = app.placeSearch,
-                locationSource = app.locationSource,
-                tripActive = trip != null,
-                onStart = {
-                    app.tripManager.start(it)
                     screen = Screen.Routes
                 },
                 onBack = { screen = Screen.Routes },

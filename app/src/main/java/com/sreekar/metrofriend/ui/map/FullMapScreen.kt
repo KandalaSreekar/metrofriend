@@ -22,15 +22,17 @@ import com.sreekar.metrofriend.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FullMapScreen(onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+fun FullMapScreen(onBack: (() -> Unit)? = null) {
+    if (onBack != null) BackHandler(onBack = onBack)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.map_full_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
             )

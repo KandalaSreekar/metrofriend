@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="faq_title">Questions</string>
+    <string name="faq_section_app">Using MetroFriend</string>
+    <string name="faq_section_metro">Riding the metro</string>
+
+    <string name="faq_bubble_q">Why does the bubble not show at a station?</string>
+    <string name="faq_bubble_a">The bubble shows only between 6:00 and 23:00, and only when MetroFriend is closed. MetroFriend needs location all the time, display over other apps and background use. If one of these is off, the Home tab shows a warning. Tap Fix to turn it on.</string>
+    <string name="faq_location_q">Why does MetroFriend need my location all the time?</string>
+    <string name="faq_location_a">MetroFriend finds the station that you are near when the app is closed. Without this permission, the bubble cannot show. Between 23:00 and 6:00, MetroFriend does not check your location.</string>
+    <string name="faq_privacy_q">Does my location leave my phone?</string>
+    <string name="faq_privacy_a">No. MetroFriend has no server and no account. It compares your location with the station locations stored in the app. When you search for a place, the map service on your phone can get the search text, but not your location.</string>
+    <string name="faq_alerts_q">How does MetroFriend know when to alert me?</string>
+    <string name="faq_alerts_a">During a trip, MetroFriend checks your location and finds the station that you are at. Before each change and before your stop, it alerts you with sound, vibration and voice. If the location on your phone is not accurate, an alert can come late, so also look at the station names.</string>
+    <string name="faq_no_route_q">Do I need a saved route?</string>
+    <string name="faq_no_route_a">No. On the Find station tab, type a station or a place. MetroFriend shows the nearest station, the route and the changes. Tap Start trip to get alerts.</string>
+    <string name="faq_official_q">Is MetroFriend an official metro app?</string>
+    <string name="faq_official_a">No. MetroFriend is not related to L&amp;T Metro Rail (Hyderabad) Limited or to Hyderabad Metro Rail Limited.</string>
+
+    <string name="faq_hours_q">When does the metro run?</string>
+    <string name="faq_hours_a">Trains run every day from about 6:00 to about 23:00. The times of the first and last trains are different at each station. Check the times at the station.</string>
+    <string name="faq_fare_q">How much does a ticket cost?</string>
+    <string name="faq_fare_a">The fare depends on the distance. A single trip costs from about ₹11 to about ₹69. Check the current fare at the ticket counter.</string>
+    <string name="faq_ticket_q">How do I buy a ticket?</string>
+    <string name="faq_ticket_a">Buy a token at the ticket counter or at a ticket machine in the station. You can also buy a QR ticket on WhatsApp: send \"Hi\" to +91 83411 46468. If you ride every day, buy a smart card at the ticket counter and recharge it.</string>
+    <string name="faq_change_q">Where can I change lines?</string>
+    <string name="faq_change_a">At Ameerpet, change between the Red Line and the Blue Line. At MG Bus Station, change between the Red Line and the Green Line. At Parade Grounds, change between the Blue Line and the Green Line. MetroFriend shows each change in your route and alerts you before it.</string>
+</resources>

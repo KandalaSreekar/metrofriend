@@ -72,12 +72,12 @@ fun WhereToScreen(
     locationSource: LocationSource,
     tripActive: Boolean,
     onStart: (MetroRoute) -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     guides: Map<String, List<GuideStep>> = emptyMap(),
     photoFile: (String) -> File = { File(it) },
     onEditGuide: ((TransferKey) -> Unit)? = null,
 ) {
-    BackHandler(onBack = onBack)
+    if (onBack != null) BackHandler(onBack = onBack)
     var from by remember(initialFromId) { mutableStateOf(initialFromId?.let(MetroStations::byId)) }
     var pickingFrom by remember { mutableStateOf(false) }
     var nearestMeters by remember { mutableStateOf<Int?>(null) }
@@ -95,7 +95,7 @@ fun WhereToScreen(
         places = runCatching { placeSearch.search(query.trim()) }.getOrDefault(emptyList())
         searching = false
     }
-    LaunchedEffect(Unit) { if (destination == null) runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) { if (onBack != null && destination == null) runCatching { focus.requestFocus() } }
     LaunchedEffect(Unit) {
         if (from != null) return@LaunchedEffect
         val here = locationSource.current() ?: return@LaunchedEffect
@@ -112,8 +112,10 @@ fun WhereToScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.where_to_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                        }
                     }
                 },
             )

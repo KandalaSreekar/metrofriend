@@ -214,4 +214,8 @@
     <string name="onboarding_not_now">Not now</string>
     <string name="onboarding_start">Start using MetroFriend</string>
     <string name="onboarding_allowed">Allowed</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_find">Find station</string>
+    <string name="tab_map">Map</string>
+    <string name="tab_faq">FAQ</string>
 </resources>

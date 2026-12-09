@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -63,7 +62,6 @@ fun RoutesScreen(
     presets: List<PresetRoute>,
     trip: TripState?,
     setupComplete: Boolean,
-    onWhereTo: () -> Unit,
     onAdd: () -> Unit,
     onEdit: (PresetRoute) -> Unit,
     onStart: (PresetRoute) -> Unit,
@@ -105,7 +103,6 @@ fun RoutesScreen(
             if (trip != null) {
                 item { ActiveTripCard(trip, onEndTrip, onEditGuide) }
             }
-            item { WhereToField(onWhereTo) }
             item {
                 Text(
                     stringResource(R.string.routes_presets_header),
@@ -126,26 +123,6 @@ fun RoutesScreen(
                 }
             }
         }
-        }
-    }
-}
-
-@Composable
-private fun WhereToField(onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Search, contentDescription = null)
-            Spacer(Modifier.width(12.dp))
-            Text(
-                stringResource(R.string.where_to_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
