@@ -151,7 +151,6 @@ private fun Root(
     guideRequest: MutableState<String?>,
 ) {
     val setupDone by app.setupRepository.done.collectAsStateWithLifecycle()
-    val introDone by app.setupRepository.introDone.collectAsStateWithLifecycle()
     val presets by app.presetRoutes.presets.collectAsStateWithLifecycle()
     val trip by app.tripManager.state.collectAsStateWithLifecycle()
     val guides by app.transferGuides.guides.collectAsStateWithLifecycle()
@@ -188,8 +187,10 @@ private fun Root(
     }
 
     when {
-        !setupDone && !introDone -> OnboardingScreen(onFinish = app.setupRepository::markIntroDone)
-        !setupDone -> SetupScreen(onFinish = app.setupRepository::markDone)
+        !setupDone -> OnboardingScreen(onFinish = {
+            setupComplete = currentSetupState(context).complete
+            app.setupRepository.markDone()
+        })
         else -> when (val current = screen) {
             Screen.Routes -> RoutesScreen(
                 presets = presets,

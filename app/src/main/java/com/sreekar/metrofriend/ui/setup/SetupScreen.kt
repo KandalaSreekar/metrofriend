@@ -266,7 +266,7 @@ private fun SetupStep(
 }
 
 @Composable
-private fun BackgroundLocationDisclosure(onAgree: () -> Unit, onDecline: () -> Unit) {
+internal fun BackgroundLocationDisclosure(onAgree: () -> Unit, onDecline: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDecline,
         title = { Text(stringResource(R.string.disclosure_title)) },

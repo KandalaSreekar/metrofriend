@@ -22,8 +22,8 @@
     <string name="setup_battery_title">बैकग्राउंड में चलने दें</string>
     <string name="setup_battery_body">OnePlus, Xiaomi, Samsung और कुछ दूसरे फ़ोन बैटरी बचाने के लिए बैकग्राउंड में ऐप्स बंद कर देते हैं। तब स्टेशन के पास बबल नहीं दिखता। अगली स्क्रीन पर Battery (या App battery usage) खोलें और Unrestricted चुनें। कुछ फ़ोन पर \"Allow background activity\" भी चालू करें।</string>
     <string name="routes_log">लॉग</string>
-    <string name="routes_setup_warning_title">बबल शायद काम न करे</string>
-    <string name="routes_setup_warning_body">स्टेशन बबल के लिए ज़रूरी एक अनुमति या सेटिंग बंद है।</string>
+    <string name="routes_setup_warning_title">MetroFriend शायद पूरी तरह काम न करे</string>
+    <string name="routes_setup_warning_body">कुछ अनुमतियाँ बंद हैं। इनके बिना ट्रिप अलर्ट और स्टेशन बबल शायद काम न करें।</string>
     <string name="routes_setup_fix">ठीक करें</string>
     <string name="log_title">यात्रा लॉग</string>
     <string name="log_copy">कॉपी करें</string>
@@ -201,8 +201,11 @@
     <string name="onboarding_bubble_title">स्टेशन पर एक बबल</string>
     <string name="onboarding_bubble_body">जब आप मेट्रो स्टेशन पहुँचते हैं, तो आप जो ऐप इस्तेमाल कर रहे हैं उसके ऊपर एक छोटा बबल दिखता है। कहाँ जाना है चुनने और यात्रा शुरू करने के लिए उसे टैप करें।</string>
     <string name="onboarding_privacy_title">आपकी लोकेशन आपके फ़ोन में ही रहती है</string>
-    <string name="onboarding_privacy_body">आगे, MetroFriend कुछ अनुमतियाँ माँगेगा ताकि बबल और अलर्ट काम कर सकें।</string>
+    <string name="onboarding_privacy_body">MetroFriend आपकी लोकेशन का इस्तेमाल सिर्फ़ यह पता करने के लिए करता है कि आप किस स्टेशन पर हैं, 6:00 से 23:00 के बीच। आपकी लोकेशन कभी आपके फ़ोन से बाहर नहीं जाती।</string>
     <string name="onboarding_free">मुफ़्त, कोई विज्ञापन नहीं</string>
     <string name="onboarding_no_login">साइन-इन की ज़रूरत नहीं</string>
     <string name="onboarding_offline">ऑफ़लाइन काम करता है। इंटरनेट एक्सेस नहीं।</string>
+    <string name="onboarding_not_now">अभी नहीं</string>
+    <string name="onboarding_start">MetroFriend इस्तेमाल करना शुरू करें</string>
+    <string name="onboarding_allowed">अनुमति दी गई</string>
 </resources>

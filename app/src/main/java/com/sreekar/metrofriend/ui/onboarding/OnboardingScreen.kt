@@ -1,6 +1,10 @@
 package com.sreekar.metrofriend.ui.onboarding
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -67,6 +71,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -77,29 +82,124 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.sreekar.metrofriend.R
 import com.sreekar.metrofriend.stations.MetroRoute
 import com.sreekar.metrofriend.stations.MetroStations
+import com.sreekar.metrofriend.tracking.StationTracker
+import com.sreekar.metrofriend.tracking.TrackingPermissions
 import com.sreekar.metrofriend.ui.map.MetroMap
+import com.sreekar.metrofriend.ui.setup.BackgroundLocationDisclosure
+import com.sreekar.metrofriend.ui.setup.SetupState
+import com.sreekar.metrofriend.ui.setup.currentSetupState
 import com.sreekar.metrofriend.ui.station.StationLineDots
 import kotlinx.coroutines.launch
 import kotlin.math.floor
 
 private const val PAGE_COUNT = 4
+private const val WELCOME_PAGE = 0
+private const val ALERTS_PAGE = 1
+private const val BUBBLE_PAGE = 2
 private const val STRIP_CYCLE_MS = 9000
 private const val STRIP_TRAVEL_SHARE = 0.8f
 private const val BUBBLE_CYCLE_MS = 5200
 
 @Composable
 fun OnboardingScreen(onFinish: () -> Unit) {
+    val context = LocalContext.current
     val pager = rememberPagerState { PAGE_COUNT }
     val scope = rememberCoroutineScope()
-    val last = pager.currentPage == PAGE_COUNT - 1
     val route = remember { OnboardingSample.route() }
+    var state by remember { mutableStateOf(currentSetupState(context)) }
+    var awaitingOverlay by remember { mutableStateOf(false) }
+    var skipped by remember { mutableStateOf(emptySet<LocationStep>()) }
+    var showDisclosure by remember { mutableStateOf(false) }
 
-    BackHandler(enabled = pager.currentPage > 0) {
-        scope.launch { pager.animateScrollToPage(pager.currentPage - 1) }
+    fun refresh(locationDenied: Boolean = state.locationDenied) {
+        state = currentSetupState(context, locationDenied)
     }
+    fun goTo(page: Int) {
+        scope.launch { pager.animateScrollToPage(page.coerceIn(0, PAGE_COUNT - 1)) }
+    }
+
+    LifecycleResumeEffect(Unit) {
+        refresh()
+        StationTracker.sync(context, "Setup")
+        if (awaitingOverlay) {
+            awaitingOverlay = false
+            if (state.overlay) goTo(BUBBLE_PAGE + 1)
+        }
+        onPauseOrDispose { }
+    }
+
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        refresh()
+        goTo(ALERTS_PAGE + 1)
+    }
+    val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        refresh(locationDenied = !TrackingPermissions.hasLocation(context))
+    }
+    val backgroundLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        refresh()
+        StationTracker.sync(context, "Setup")
+    }
+
+    val locationStep = locationStep(state, skipped)
+    val page = pager.currentPage
+    val primary: OnboardingAction
+    val secondary: OnboardingAction?
+    when (page) {
+        WELCOME_PAGE -> {
+            primary = OnboardingAction(stringResource(R.string.onboarding_next)) { goTo(page + 1) }
+            secondary = OnboardingAction(stringResource(R.string.onboarding_skip), onFinish)
+        }
+        ALERTS_PAGE -> if (state.notifications || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            primary = OnboardingAction(stringResource(R.string.onboarding_next)) { goTo(page + 1) }
+            secondary = null
+        } else {
+            primary = OnboardingAction(stringResource(R.string.setup_notifications_title)) {
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            secondary = OnboardingAction(stringResource(R.string.onboarding_not_now)) { goTo(page + 1) }
+        }
+        BUBBLE_PAGE -> if (state.overlay) {
+            primary = OnboardingAction(stringResource(R.string.onboarding_next)) { goTo(page + 1) }
+            secondary = null
+        } else {
+            primary = OnboardingAction(stringResource(R.string.setup_overlay_title)) {
+                awaitingOverlay = true
+                context.startActivity(TrackingPermissions.overlaySettingsIntent(context))
+            }
+            secondary = OnboardingAction(stringResource(R.string.onboarding_not_now)) { goTo(page + 1) }
+        }
+        else -> {
+            primary = when (locationStep) {
+                LocationStep.LOCATION -> if (state.locationDenied) {
+                    OnboardingAction(stringResource(R.string.setup_open_settings)) {
+                        context.startActivity(TrackingPermissions.appSettingsIntent(context))
+                    }
+                } else {
+                    OnboardingAction(stringResource(R.string.setup_location_title)) {
+                        locationLauncher.launch(
+                            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                        )
+                    }
+                }
+                LocationStep.BACKGROUND -> OnboardingAction(stringResource(R.string.setup_background_title)) {
+                    showDisclosure = true
+                }
+                LocationStep.BATTERY -> OnboardingAction(stringResource(R.string.setup_battery_title)) {
+                    context.startActivity(TrackingPermissions.appSettingsIntent(context))
+                }
+                null -> OnboardingAction(stringResource(R.string.onboarding_start), onFinish)
+            }
+            secondary = locationStep?.let { step ->
+                OnboardingAction(stringResource(R.string.onboarding_not_now)) { skipped = skipped + step }
+            }
+        }
+    }
+
+    BackHandler(enabled = page > 0) { goTo(page - 1) }
 
     Column(
         Modifier
@@ -107,49 +207,85 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             .safeDrawingPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp),
     ) {
-        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
-            when (page) {
-                0 -> OnboardingPage(
+        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { index ->
+            when (index) {
+                WELCOME_PAGE -> OnboardingPage(
                     title = stringResource(R.string.onboarding_welcome_title),
                     body = stringResource(R.string.onboarding_welcome_body),
                 ) { MetroMap(Modifier.fillMaxSize(), route = route) }
-                1 -> OnboardingPage(
+                ALERTS_PAGE -> OnboardingPage(
                     title = stringResource(R.string.onboarding_alerts_title),
                     body = stringResource(R.string.onboarding_alerts_body),
+                    granted = state.notifications,
                 ) { IllustrationFrame { TripAlertsIllustration(route) } }
-                2 -> OnboardingPage(
+                BUBBLE_PAGE -> OnboardingPage(
                     title = stringResource(R.string.onboarding_bubble_title),
                     body = stringResource(R.string.onboarding_bubble_body),
+                    granted = state.overlay,
                 ) { IllustrationFrame { StationBubbleIllustration() } }
                 else -> OnboardingPage(
                     title = stringResource(R.string.onboarding_privacy_title),
                     body = stringResource(R.string.onboarding_privacy_body),
+                    hint = when (locationStep) {
+                        LocationStep.LOCATION -> stringResource(R.string.setup_location_body)
+                        LocationStep.BACKGROUND -> stringResource(R.string.setup_background_body)
+                        LocationStep.BATTERY -> stringResource(R.string.setup_battery_body)
+                        null -> null
+                    },
+                    granted = state.location && state.backgroundLocation && state.battery,
                 ) { IllustrationFrame { PrivacyIllustration() } }
             }
         }
         Spacer(Modifier.height(16.dp))
-        PageDots(current = pager.currentPage, count = PAGE_COUNT, modifier = Modifier.align(Alignment.CenterHorizontally))
+        PageDots(current = page, count = PAGE_COUNT, modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = {
-                if (last) onFinish() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(if (last) R.string.setup_title else R.string.onboarding_next))
+        Button(onClick = primary.onClick, modifier = Modifier.fillMaxWidth()) {
+            Text(primary.label)
         }
         TextButton(
-            onClick = onFinish,
-            enabled = !last,
-            modifier = Modifier.fillMaxWidth().alpha(if (last) 0f else 1f),
+            onClick = { secondary?.onClick?.invoke() },
+            enabled = secondary != null,
+            modifier = Modifier.fillMaxWidth().alpha(if (secondary == null) 0f else 1f),
         ) {
-            Text(stringResource(R.string.onboarding_skip))
+            Text(secondary?.label.orEmpty())
         }
+    }
+
+    if (showDisclosure) {
+        BackgroundLocationDisclosure(
+            onAgree = {
+                showDisclosure = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                }
+            },
+            onDecline = {
+                showDisclosure = false
+                skipped = skipped + LocationStep.BACKGROUND
+            },
+        )
     }
 }
 
+private class OnboardingAction(val label: String, val onClick: () -> Unit)
+
+internal enum class LocationStep { LOCATION, BACKGROUND, BATTERY }
+
+internal fun locationStep(state: SetupState, skipped: Set<LocationStep>): LocationStep? = when {
+    !state.location && LocationStep.LOCATION !in skipped -> LocationStep.LOCATION
+    state.location && !state.backgroundLocation && LocationStep.BACKGROUND !in skipped -> LocationStep.BACKGROUND
+    !state.battery && LocationStep.BATTERY !in skipped -> LocationStep.BATTERY
+    else -> null
+}
+
 @Composable
-private fun OnboardingPage(title: String, body: String, illustration: @Composable () -> Unit) {
+private fun OnboardingPage(
+    title: String,
+    body: String,
+    hint: String? = null,
+    granted: Boolean = false,
+    illustration: @Composable () -> Unit,
+) {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().weight(1.3f), contentAlignment = Alignment.Center) {
             illustration()
@@ -163,6 +299,22 @@ private fun OnboardingPage(title: String, body: String, illustration: @Composabl
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (hint != null) {
+                Spacer(Modifier.height(12.dp))
+                Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            }
+            if (granted) {
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.onboarding_allowed),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
         }
     }
 }

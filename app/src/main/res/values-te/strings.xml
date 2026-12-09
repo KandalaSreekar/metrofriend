@@ -22,8 +22,8 @@
     <string name="setup_battery_title">బ్యాక్‌గ్రౌండ్‌లో నడవడానికి అనుమతి ఇవ్వండి</string>
     <string name="setup_battery_body">OnePlus, Xiaomi, Samsung మరియు కొన్ని ఇతర ఫోన్‌లు బ్యాటరీ ఆదా చేయడానికి బ్యాక్‌గ్రౌండ్‌లో యాప్‌లను ఆపేస్తాయి. అప్పుడు స్టేషన్ దగ్గర బబుల్ కనిపించదు. తర్వాతి స్క్రీన్‌లో Battery (లేదా App battery usage) తెరిచి Unrestricted ఎంచుకోండి. కొన్ని ఫోన్‌లలో \"Allow background activity\" కూడా ఆన్ చేయండి.</string>
     <string name="routes_log">లాగ్</string>
-    <string name="routes_setup_warning_title">బబుల్ పనిచేయకపోవచ్చు</string>
-    <string name="routes_setup_warning_body">స్టేషన్ బబుల్‌కు అవసరమైన ఒక అనుమతి లేదా సెట్టింగ్ ఆఫ్‌లో ఉంది.</string>
+    <string name="routes_setup_warning_title">MetroFriend పూర్తిగా పనిచేయకపోవచ్చు</string>
+    <string name="routes_setup_warning_body">కొన్ని అనుమతులు ఆఫ్‌లో ఉన్నాయి. అవి లేకుండా ట్రిప్ అలర్ట్‌లు, స్టేషన్ బబుల్ పనిచేయకపోవచ్చు.</string>
     <string name="routes_setup_fix">సరిచేయండి</string>
     <string name="log_title">ప్రయాణ లాగ్</string>
     <string name="log_copy">కాపీ చేయండి</string>
@@ -201,8 +201,11 @@
     <string name="onboarding_bubble_title">స్టేషన్ దగ్గర ఒక బబుల్</string>
     <string name="onboarding_bubble_body">మీరు మెట్రో స్టేషన్‌కు చేరుకున్నప్పుడు, మీరు వాడుతున్న యాప్ పైన ఒక చిన్న బబుల్ కనిపిస్తుంది. ఎక్కడికి వెళ్లాలో ఎంచుకుని ప్రయాణం ప్రారంభించడానికి దాన్ని నొక్కండి.</string>
     <string name="onboarding_privacy_title">మీ లొకేషన్ మీ ఫోన్‌లోనే ఉంటుంది</string>
-    <string name="onboarding_privacy_body">తర్వాత, బబుల్, అలర్ట్‌లు పనిచేయడానికి MetroFriend కొన్ని అనుమతులు అడుగుతుంది.</string>
+    <string name="onboarding_privacy_body">మీరు ఏ స్టేషన్‌లో ఉన్నారో కనుగొనడానికి మాత్రమే MetroFriend మీ లొకేషన్‌ను 6:00 నుండి 23:00 వరకు వాడుతుంది. మీ లొకేషన్ మీ ఫోన్‌ను ఎప్పుడూ విడిచి వెళ్లదు.</string>
     <string name="onboarding_free">ఉచితం, ప్రకటనలు లేవు</string>
     <string name="onboarding_no_login">సైన్-ఇన్ అవసరం లేదు</string>
     <string name="onboarding_offline">ఆఫ్‌లైన్‌లో పనిచేస్తుంది. ఇంటర్నెట్ యాక్సెస్ లేదు.</string>
+    <string name="onboarding_not_now">ఇప్పుడు కాదు</string>
+    <string name="onboarding_start">MetroFriend వాడటం ప్రారంభించండి</string>
+    <string name="onboarding_allowed">అనుమతించబడింది</string>
 </resources>
