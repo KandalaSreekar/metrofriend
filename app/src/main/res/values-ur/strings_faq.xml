@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="faq_title">سوالات</string>
+    <string name="faq_section_times">ٹرین کے اوقات</string>
+    <string name="faq_day_weekdays">پیر–جمعہ</string>
+    <string name="faq_day_saturday">ہفتہ</string>
+    <string name="faq_day_sunday">اتوار</string>
+    <string name="faq_every">ہر %1$d منٹ</string>
+    <string name="faq_line_red_short">ریڈ</string>
+    <string name="faq_line_blue_short">بلیو</string>
+    <string name="faq_line_green_short">گرین</string>
+    <string name="faq_table_busy">ہر 5 منٹ یا کم</string>
+    <string name="faq_table_slow">سست، 10 منٹ یا زیادہ</string>
+    <string name="faq_table_now_title">ابھی</string>
+    <string name="faq_table_now">ابھی</string>
+    <string name="faq_table_caption">ٹرینوں کے درمیان منٹ</string>
+    <string name="faq_minutes">%1$d منٹ</string>
+    <string name="faq_first_last">پہلی اور آخری ٹرین</string>
+    <string name="faq_first">پہلی</string>
+    <string name="faq_last">آخری</string>
+    <string name="faq_times_note">اوقات تخمینی ہیں، حیدرآباد میٹرو ریل کے ٹائم ٹیبل سے۔</string>
+    <string name="faq_section_app">MetroFriend کا استعمال</string>
+    <string name="faq_section_metro">میٹرو میں سفر</string>
+
+    <string name="faq_bubble_q">اسٹیشن پر ببل کیوں نہیں دکھتا؟</string>
+    <string name="faq_bubble_a">ببل صرف 6:00 سے 23:00 کے درمیان دکھتا ہے، اور صرف تب جب MetroFriend بند ہو۔ MetroFriend کو ہر وقت لوکیشن، دوسری ایپس کے اوپر دکھانے اور بیک گراؤنڈ میں چلنے کی اجازت چاہیے۔ اگر ان میں سے کوئی بند ہے تو ہوم ٹیب پر ایک وارننگ دکھتی ہے۔ اسے آن کرنے کے لیے ٹھیک کریں پر ٹیپ کریں۔</string>
+    <string name="faq_location_q">MetroFriend کو ہر وقت میری لوکیشن کیوں چاہیے؟</string>
+    <string name="faq_location_a">ایپ بند ہونے پر MetroFriend معلوم کرتا ہے کہ آپ کس اسٹیشن کے قریب ہیں۔ اس اجازت کے بغیر ببل نہیں دکھ سکتا۔ 23:00 سے 6:00 کے درمیان MetroFriend آپ کی لوکیشن نہیں دیکھتا۔</string>
+    <string name="faq_privacy_q">کیا میری لوکیشن میرے فون سے باہر جاتی ہے؟</string>
+    <string name="faq_privacy_a">نہیں۔ MetroFriend کا کوئی سرور اور کوئی اکاؤنٹ نہیں ہے۔ یہ آپ کی لوکیشن کا موازنہ ایپ میں محفوظ اسٹیشن لوکیشنز سے کرتا ہے۔ جب آپ کوئی جگہ تلاش کرتے ہیں تو آپ کے فون کی میپ سروس کو تلاش کا متن مل سکتا ہے، لیکن آپ کی لوکیشن نہیں۔</string>
+    <string name="faq_alerts_q">MetroFriend کو کیسے پتا چلتا ہے کہ مجھے کب الرٹ کرنا ہے؟</string>
+    <string name="faq_alerts_a">سفر کے دوران MetroFriend آپ کی لوکیشن دیکھتا ہے اور معلوم کرتا ہے کہ آپ کس اسٹیشن پر ہیں۔ ہر لائن بدلنے سے پہلے اور آپ کے اسٹاپ سے پہلے، یہ آواز، وائبریشن اور بول کر آپ کو الرٹ کرتا ہے۔ اگر آپ کے فون کی لوکیشن درست نہیں ہے تو الرٹ دیر سے آ سکتا ہے، اس لیے اسٹیشن کے نام بھی دیکھیں۔</string>
+    <string name="faq_no_route_q">کیا مجھے محفوظ کیا ہوا روٹ چاہیے؟</string>
+    <string name="faq_no_route_a">نہیں۔ اسٹیشن تلاش کریں ٹیب پر کوئی اسٹیشن یا جگہ ٹائپ کریں۔ MetroFriend قریب ترین اسٹیشن، روٹ اور لائن بدلنے کی جگہیں دکھاتا ہے۔ الرٹ پانے کے لیے سفر شروع کریں پر ٹیپ کریں۔</string>
+    <string name="faq_official_q">کیا MetroFriend ایک سرکاری میٹرو ایپ ہے؟</string>
+    <string name="faq_official_a">نہیں۔ MetroFriend کا L&amp;T Metro Rail (Hyderabad) Limited یا Hyderabad Metro Rail Limited سے کوئی تعلق نہیں ہے۔</string>
+
+    <string name="faq_fare_q">ٹکٹ کتنے کا ہے؟</string>
+    <string name="faq_fare_a">کرایہ فاصلے پر منحصر ہے۔ ایک سفر کا کرایہ تقریباً ₹11 سے تقریباً ₹69 تک ہے۔ موجودہ کرایہ ٹکٹ کاؤنٹر پر دیکھیں۔</string>
+    <string name="faq_ticket_q">ٹکٹ کیسے خریدیں؟</string>
+    <string name="faq_ticket_a">اسٹیشن کے ٹکٹ کاؤنٹر یا ٹکٹ مشین سے ٹوکن خریدیں۔ آپ WhatsApp پر QR ٹکٹ بھی خرید سکتے ہیں: ⁦+91 83411 46468⁩ پر \"Hi\" بھیجیں۔ اگر آپ روزانہ سفر کرتے ہیں تو ٹکٹ کاؤنٹر سے اسمارٹ کارڈ خریدیں اور اسے ری چارج کریں۔</string>
+    <string name="faq_change_q">لائن کہاں بدل سکتے ہیں؟</string>
+    <string name="faq_change_a">Ameerpet پر ریڈ لائن اور بلیو لائن کے درمیان بدلیں۔ MG Bus Station پر ریڈ لائن اور گرین لائن کے درمیان بدلیں۔ Parade Grounds پر بلیو لائن اور گرین لائن کے درمیان بدلیں۔ MetroFriend آپ کے روٹ میں ہر تبدیلی دکھاتا ہے اور اس سے پہلے آپ کو الرٹ کرتا ہے۔</string>
+</resources>

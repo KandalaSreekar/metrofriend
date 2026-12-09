@@ -216,6 +216,6 @@
     <string name="onboarding_allowed">Allowed</string>
     <string name="tab_home">Home</string>
     <string name="tab_find">Find station</string>
-    <string name="tab_map">Map</string>
+    <string name="tab_times">Timings</string>
     <string name="tab_faq">FAQ</string>
 </resources>

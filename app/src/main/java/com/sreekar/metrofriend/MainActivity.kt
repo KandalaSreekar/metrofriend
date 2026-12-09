@@ -56,6 +56,7 @@ import com.sreekar.metrofriend.ui.settings.SettingsScreen
 import com.sreekar.metrofriend.ui.setup.SetupScreen
 import com.sreekar.metrofriend.ui.setup.currentSetupState
 import com.sreekar.metrofriend.ui.theme.AppTheme
+import com.sreekar.metrofriend.ui.times.TimingsScreen
 import com.sreekar.metrofriend.ui.trip.WhereToScreen
 
 private sealed interface Screen {
@@ -65,6 +66,7 @@ private sealed interface Screen {
     data object Log : Screen
     data object Settings : Screen
     data object ShareQr : Screen
+    data object FullMap : Screen
     data class EditGuide(val key: TransferKey, val back: Screen) : Screen
 }
 
@@ -73,6 +75,7 @@ private val ScreenSaver = Saver<Screen, String>(
         when (it) {
             Screen.Settings -> "settings"
             Screen.ShareQr -> "share_qr"
+            Screen.FullMap -> "full_map"
             else -> "routes"
         }
     },
@@ -80,6 +83,7 @@ private val ScreenSaver = Saver<Screen, String>(
         when (it) {
             "settings" -> Screen.Settings
             "share_qr" -> Screen.ShareQr
+            "full_map" -> Screen.FullMap
             else -> Screen.Routes
         }
     },
@@ -219,7 +223,7 @@ private fun Root(
                             onFixSetup = { screen = Screen.Setup },
                             onOpenLog = { screen = Screen.Log },
                             onOpenSettings = { screen = Screen.Settings },
-                            onOpenMap = { tab = HomeTab.MAP },
+                            onOpenMap = { screen = Screen.FullMap },
                         )
                         HomeTab.FIND -> WhereToScreen(
                             initialFromId = findFromId,
@@ -236,7 +240,7 @@ private fun Root(
                             photoFile = app.transferGuides::photoFile,
                             onEditGuide = { screen = Screen.EditGuide(it, Screen.Routes) },
                         )
-                        HomeTab.MAP -> FullMapScreen()
+                        HomeTab.TIMES -> TimingsScreen()
                         HomeTab.FAQ -> FaqScreen()
                     }
                 }
@@ -280,6 +284,7 @@ private fun Root(
                 )
             }
             Screen.ShareQr -> ShareQrScreen(onBack = { screen = Screen.Settings })
+            Screen.FullMap -> FullMapScreen(onBack = { screen = Screen.Routes })
             Screen.Setup -> SetupScreen(onFinish = {
                 setupComplete = currentSetupState(context).complete
                 screen = Screen.Routes

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="faq_title">ప్రశ్నలు</string>
+    <string name="faq_section_times">రైలు సమయాలు</string>
+    <string name="faq_day_weekdays">సోమ–శుక్ర</string>
+    <string name="faq_day_saturday">శనివారం</string>
+    <string name="faq_day_sunday">ఆదివారం</string>
+    <string name="faq_every">ప్రతి %1$d నిమి.</string>
+    <string name="faq_line_red_short">రెడ్</string>
+    <string name="faq_line_blue_short">బ్లూ</string>
+    <string name="faq_line_green_short">గ్రీన్</string>
+    <string name="faq_table_busy">5 నిమి. లేదా తక్కువ</string>
+    <string name="faq_table_slow">నెమ్మది, 10 నిమి. లేదా ఎక్కువ</string>
+    <string name="faq_table_now_title">ఇప్పుడు</string>
+    <string name="faq_table_now">ఇప్పుడు</string>
+    <string name="faq_table_caption">రైళ్ల మధ్య నిమిషాలు</string>
+    <string name="faq_minutes">%1$d నిమి.</string>
+    <string name="faq_first_last">మొదటి, చివరి రైలు</string>
+    <string name="faq_first">మొదటి</string>
+    <string name="faq_last">చివరి</string>
+    <string name="faq_times_note">సమయాలు సుమారుగా ఉంటాయి. ఇవి హైదరాబాద్ మెట్రో రైల్ టైమ్‌టేబుల్ నుండి తీసుకున్నవి.</string>
+    <string name="faq_section_app">MetroFriend ఉపయోగించడం</string>
+    <string name="faq_section_metro">మెట్రోలో ప్రయాణం</string>
+
+    <string name="faq_bubble_q">స్టేషన్ దగ్గర బబుల్ ఎందుకు కనిపించదు?</string>
+    <string name="faq_bubble_a">బబుల్ 6:00 నుండి 23:00 వరకు మాత్రమే కనిపిస్తుంది, అది కూడా MetroFriend మూసి ఉన్నప్పుడు మాత్రమే. MetroFriendకు ఎల్లప్పుడూ లొకేషన్, ఇతర యాప్‌ల పైన చూపించడం, బ్యాక్‌గ్రౌండ్ వినియోగం అనుమతులు అవసరం. వీటిలో ఒకటి ఆఫ్‌లో ఉంటే, హోమ్ ట్యాబ్ ఒక హెచ్చరిక చూపిస్తుంది. దాన్ని ఆన్ చేయడానికి సరిచేయండి నొక్కండి.</string>
+    <string name="faq_location_q">MetroFriendకు నా లొకేషన్ ఎల్లప్పుడూ ఎందుకు అవసరం?</string>
+    <string name="faq_location_a">యాప్ మూసి ఉన్నప్పుడు మీరు ఏ స్టేషన్ దగ్గర ఉన్నారో MetroFriend కనుగొంటుంది. ఈ అనుమతి లేకుండా బబుల్ కనిపించదు. 23:00 నుండి 6:00 వరకు MetroFriend మీ లొకేషన్‌ను తనిఖీ చేయదు.</string>
+    <string name="faq_privacy_q">నా లొకేషన్ నా ఫోన్ నుండి బయటకు వెళ్తుందా?</string>
+    <string name="faq_privacy_a">లేదు. MetroFriendకు సర్వర్ గానీ, ఖాతా గానీ లేదు. ఇది మీ లొకేషన్‌ను యాప్‌లో నిల్వ చేసిన స్టేషన్ లొకేషన్‌లతో పోలుస్తుంది. మీరు ఒక స్థలం కోసం వెతికినప్పుడు, మీ ఫోన్‌లోని మ్యాప్ సేవకు మీరు వెతికిన పదాలు అందుతాయి, కానీ మీ లొకేషన్ అందదు.</string>
+    <string name="faq_alerts_q">నన్ను ఎప్పుడు హెచ్చరించాలో MetroFriendకు ఎలా తెలుస్తుంది?</string>
+    <string name="faq_alerts_a">ప్రయాణంలో MetroFriend మీ లొకేషన్‌ను తనిఖీ చేసి, మీరు ఉన్న స్టేషన్‌ను కనుగొంటుంది. ప్రతి లైన్ మార్పుకు ముందు, మీ స్టాప్‌కు ముందు, ఇది శబ్దం, వైబ్రేషన్, వాయిస్‌తో మిమ్మల్ని హెచ్చరిస్తుంది. మీ ఫోన్ లొకేషన్ ఖచ్చితంగా లేకపోతే హెచ్చరిక ఆలస్యంగా రావచ్చు. కాబట్టి స్టేషన్ పేర్లను కూడా చూడండి.</string>
+    <string name="faq_no_route_q">నాకు సేవ్ చేసిన రూట్ అవసరమా?</string>
+    <string name="faq_no_route_a">లేదు. స్టేషన్ వెతకండి ట్యాబ్‌లో ఒక స్టేషన్ లేదా స్థలాన్ని టైప్ చేయండి. MetroFriend దగ్గరలోని స్టేషన్, రూట్, లైన్ మార్పులను చూపిస్తుంది. హెచ్చరికలు పొందడానికి ప్రయాణం ప్రారంభించు నొక్కండి.</string>
+    <string name="faq_official_q">MetroFriend అధికారిక మెట్రో యాపా?</string>
+    <string name="faq_official_a">కాదు. MetroFriendకు L&amp;T Metro Rail (Hyderabad) Limited తో గానీ, Hyderabad Metro Rail Limited తో గానీ ఎలాంటి సంబంధం లేదు.</string>
+
+    <string name="faq_fare_q">టికెట్ ధర ఎంత?</string>
+    <string name="faq_fare_a">ఛార్జీ దూరాన్ని బట్టి ఉంటుంది. ఒక ప్రయాణానికి సుమారు ₹11 నుండి సుమారు ₹69 వరకు అవుతుంది. ప్రస్తుత ఛార్జీని టికెట్ కౌంటర్‌లో తనిఖీ చేయండి.</string>
+    <string name="faq_ticket_q">టికెట్ ఎలా కొనాలి?</string>
+    <string name="faq_ticket_a">స్టేషన్‌లోని టికెట్ కౌంటర్‌లో లేదా టికెట్ మెషిన్‌లో టోకెన్ కొనండి. WhatsAppలో QR టికెట్ కూడా కొనవచ్చు: +91 83411 46468 కు \"Hi\" అని పంపండి. మీరు ప్రతిరోజూ ప్రయాణిస్తే, టికెట్ కౌంటర్‌లో స్మార్ట్ కార్డ్ కొని, దాన్ని రీఛార్జ్ చేయండి.</string>
+    <string name="faq_change_q">లైన్ ఎక్కడ మార్చవచ్చు?</string>
+    <string name="faq_change_a">Ameerpet లో రెడ్ లైన్, బ్లూ లైన్ మధ్య మారండి. MG Bus Station లో రెడ్ లైన్, గ్రీన్ లైన్ మధ్య మారండి. Parade Grounds లో బ్లూ లైన్, గ్రీన్ లైన్ మధ్య మారండి. MetroFriend మీ రూట్‌లో ప్రతి మార్పును చూపిస్తుంది, దానికి ముందు మిమ్మల్ని హెచ్చరిస్తుంది.</string>
+</resources>

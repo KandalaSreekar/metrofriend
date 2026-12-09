@@ -1,17 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <string name="faq_title">Questions</string>
     <string name="faq_section_times">Train times</string>
     <string name="faq_day_weekdays">Mon–Fri</string>
     <string name="faq_day_saturday">Saturday</string>
     <string name="faq_day_sunday">Sunday</string>
-    <string name="faq_every_now">Now every %1$d min</string>
     <string name="faq_every">Every %1$d min</string>
-    <string name="faq_every_range">Every %1$d–%2$d min</string>
+    <string name="faq_line_red_short">Red</string>
+    <string name="faq_line_blue_short">Blue</string>
+    <string name="faq_line_green_short">Green</string>
+    <string name="faq_table_busy">Every 5 min or less</string>
+    <string name="faq_table_slow">Slow, 10 min or more</string>
+    <string name="faq_table_now_title">Right now</string>
+    <string name="faq_table_now">Now</string>
+    <string name="faq_table_caption">Minutes between trains</string>
+    <string name="faq_minutes">%1$d min</string>
     <string name="faq_first_last">First and last train</string>
     <string name="faq_first">First</string>
     <string name="faq_last">Last</string>
-    <string name="faq_times_note">A taller bar means more trains. Times are approximate, from the Hyderabad Metro Rail timetable.</string>
+    <string name="faq_times_note">Times are approximate, from the Hyderabad Metro Rail timetable.</string>
     <string name="faq_section_app">Using MetroFriend</string>
     <string name="faq_section_metro">Riding the metro</string>
 

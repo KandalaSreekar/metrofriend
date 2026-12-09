@@ -210,6 +210,6 @@
     <string name="onboarding_allowed">اجازت دی گئی</string>
     <string name="tab_home">ہوم</string>
     <string name="tab_find">اسٹیشن تلاش کریں</string>
-    <string name="tab_map">نقشہ</string>
+    <string name="tab_times">اوقات</string>
     <string name="tab_faq">سوالات</string>
 </resources>

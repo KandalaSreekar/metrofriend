@@ -210,6 +210,6 @@
     <string name="onboarding_allowed">अनुमति दी गई</string>
     <string name="tab_home">होम</string>
     <string name="tab_find">स्टेशन खोजें</string>
-    <string name="tab_map">मैप</string>
+    <string name="tab_times">समय</string>
     <string name="tab_faq">सवाल</string>
 </resources>

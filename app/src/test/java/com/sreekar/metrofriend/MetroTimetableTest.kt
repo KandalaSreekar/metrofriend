@@ -33,8 +33,10 @@ class MetroTimetableTest {
     }
 
     @Test
-    fun shortestHeadwayIsBlueWeekdayEvening() {
-        assertEquals(223, MetroTimetable.shortestHeadwaySeconds)
+    fun peakPeriodsMergeNeighbouringSlots() {
+        assertEquals(listOf(8 * 60..11 * 60 + 30, 17 * 60..20 * 60 + 30), MetroTimetable.peakPeriods(MetroLine.BLUE, ServiceDay.WEEKDAY))
+        assertEquals(listOf(9 * 60..20 * 60 + 30), MetroTimetable.peakPeriods(MetroLine.RED, ServiceDay.SUNDAY))
+        assertEquals(emptyList<IntRange>(), MetroTimetable.peakPeriods(MetroLine.GREEN, ServiceDay.WEEKDAY))
     }
 
     @Test

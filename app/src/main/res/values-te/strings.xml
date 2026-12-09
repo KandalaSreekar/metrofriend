@@ -210,6 +210,6 @@
     <string name="onboarding_allowed">అనుమతించబడింది</string>
     <string name="tab_home">హోమ్</string>
     <string name="tab_find">స్టేషన్ వెతకండి</string>
-    <string name="tab_map">మ్యాప్</string>
+    <string name="tab_times">సమయాలు</string>
     <string name="tab_faq">ప్రశ్నలు</string>
 </resources>
