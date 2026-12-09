@@ -69,6 +69,7 @@ private val sections = listOf(
         MetroLine.RED,
         listOf(
             FaqItem(R.string.faq_hours_q, R.string.faq_hours_a),
+            FaqItem(R.string.faq_frequency_q, R.string.faq_frequency_a),
             FaqItem(R.string.faq_fare_q, R.string.faq_fare_a),
             FaqItem(R.string.faq_ticket_q, R.string.faq_ticket_a),
             FaqItem(R.string.faq_change_q, R.string.faq_change_a),
