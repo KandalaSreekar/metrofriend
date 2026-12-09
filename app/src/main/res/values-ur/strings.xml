@@ -191,4 +191,18 @@
         <item quantity="one">اگلا: %1$s · %2$d اسٹاپ باقی</item>
         <item quantity="other">اگلا: %1$s · %2$d اسٹاپ باقی</item>
     </plurals>
+    <string name="onboarding_skip">چھوڑیں</string>
+    <string name="onboarding_next">آگے</string>
+    <string name="onboarding_page">صفحہ %1$d / %2$d</string>
+    <string name="onboarding_welcome_title">حیدرآباد میٹرو میں آپ کا دوست</string>
+    <string name="onboarding_welcome_body">MetroFriend آپ کو بتاتا ہے کہ لائن کب بدلنی ہے اور کب اترنا ہے۔ آپ ٹرین میں پڑھ سکتے ہیں، دیکھ سکتے ہیں یا آرام کر سکتے ہیں۔</string>
+    <string name="onboarding_alerts_title">ہر تبدیلی سے پہلے الرٹ</string>
+    <string name="onboarding_alerts_body">سفر کے دوران، نوٹیفکیشن آپ کا روٹ اور اگلا اسٹیشن دکھاتا ہے۔ ہر تبدیلی سے پہلے اور آپ کے اسٹاپ سے پہلے، MetroFriend آواز، وائبریشن اور وائس سے آپ کو الرٹ کرتا ہے۔</string>
+    <string name="onboarding_bubble_title">اسٹیشن پر ایک ببل</string>
+    <string name="onboarding_bubble_body">جب آپ میٹرو اسٹیشن پہنچتے ہیں، تو آپ جو ایپ استعمال کر رہے ہیں اس کے اوپر ایک چھوٹا ببل دکھائی دیتا ہے۔ کہاں جانا ہے چننے اور سفر شروع کرنے کے لیے اسے ٹیپ کریں۔</string>
+    <string name="onboarding_privacy_title">آپ کی لوکیشن آپ کے فون میں ہی رہتی ہے</string>
+    <string name="onboarding_privacy_body">آگے، MetroFriend کچھ اجازتیں مانگے گا تاکہ ببل اور الرٹ کام کر سکیں۔</string>
+    <string name="onboarding_free">مفت، کوئی اشتہار نہیں</string>
+    <string name="onboarding_no_login">سائن اِن کی ضرورت نہیں</string>
+    <string name="onboarding_offline">آف لائن کام کرتا ہے۔ انٹرنیٹ تک رسائی نہیں۔</string>
 </resources>

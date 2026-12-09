@@ -191,4 +191,18 @@
         <item quantity="one">తర్వాత: %1$s · %2$d స్టాప్ మిగిలి ఉంది</item>
         <item quantity="other">తర్వాత: %1$s · %2$d స్టాప్‌లు మిగిలి ఉన్నాయి</item>
     </plurals>
+    <string name="onboarding_skip">దాటవేయండి</string>
+    <string name="onboarding_next">తర్వాత</string>
+    <string name="onboarding_page">పేజీ %1$d / %2$d</string>
+    <string name="onboarding_welcome_title">హైదరాబాద్ మెట్రోలో మీ స్నేహితుడు</string>
+    <string name="onboarding_welcome_body">లైన్ ఎప్పుడు మారాలో, ఎప్పుడు దిగాలో MetroFriend మీకు చెబుతుంది. రైలులో మీరు చదవవచ్చు, చూడవచ్చు లేదా విశ్రాంతి తీసుకోవచ్చు.</string>
+    <string name="onboarding_alerts_title">ప్రతి మార్పుకు ముందే అలర్ట్</string>
+    <string name="onboarding_alerts_body">ప్రయాణంలో, నోటిఫికేషన్ మీ రూట్‌ను, తర్వాతి స్టేషన్‌ను చూపిస్తుంది. ప్రతి మార్పుకు ముందు, మీ స్టాప్‌కు ముందు MetroFriend శబ్దం, వైబ్రేషన్, వాయిస్‌తో మిమ్మల్ని అలర్ట్ చేస్తుంది.</string>
+    <string name="onboarding_bubble_title">స్టేషన్ దగ్గర ఒక బబుల్</string>
+    <string name="onboarding_bubble_body">మీరు మెట్రో స్టేషన్‌కు చేరుకున్నప్పుడు, మీరు వాడుతున్న యాప్ పైన ఒక చిన్న బబుల్ కనిపిస్తుంది. ఎక్కడికి వెళ్లాలో ఎంచుకుని ప్రయాణం ప్రారంభించడానికి దాన్ని నొక్కండి.</string>
+    <string name="onboarding_privacy_title">మీ లొకేషన్ మీ ఫోన్‌లోనే ఉంటుంది</string>
+    <string name="onboarding_privacy_body">తర్వాత, బబుల్, అలర్ట్‌లు పనిచేయడానికి MetroFriend కొన్ని అనుమతులు అడుగుతుంది.</string>
+    <string name="onboarding_free">ఉచితం, ప్రకటనలు లేవు</string>
+    <string name="onboarding_no_login">సైన్-ఇన్ అవసరం లేదు</string>
+    <string name="onboarding_offline">ఆఫ్‌లైన్‌లో పనిచేస్తుంది. ఇంటర్నెట్ యాక్సెస్ లేదు.</string>
 </resources>

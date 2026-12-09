@@ -197,4 +197,18 @@
         <item quantity="one">Next: %1$s · %2$d stop left</item>
         <item quantity="other">Next: %1$s · %2$d stops left</item>
     </plurals>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_page">Page %1$d of %2$d</string>
+    <string name="onboarding_welcome_title">Your friend on the Hyderabad Metro</string>
+    <string name="onboarding_welcome_body">MetroFriend tells you when to change lines and when to get off. You can read, watch or rest on the train.</string>
+    <string name="onboarding_alerts_title">Alerts before every change</string>
+    <string name="onboarding_alerts_body">During a trip, the notification shows your route and the next station. Before each change and before your stop, MetroFriend alerts you with sound, vibration and voice.</string>
+    <string name="onboarding_bubble_title">A bubble at the station</string>
+    <string name="onboarding_bubble_body">When you reach a metro station, a small bubble shows over the app you are using. Tap it to choose where to go and start your trip.</string>
+    <string name="onboarding_privacy_title">Your location stays on your phone</string>
+    <string name="onboarding_privacy_body">Next, MetroFriend asks for some permissions so that the bubble and the alerts can work.</string>
+    <string name="onboarding_free">Free, with no ads</string>
+    <string name="onboarding_no_login">No sign-in</string>
+    <string name="onboarding_offline">Works offline. No internet access.</string>
 </resources>

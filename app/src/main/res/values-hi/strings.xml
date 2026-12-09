@@ -191,4 +191,18 @@
         <item quantity="one">अगला: %1$s · %2$d स्टॉप बाकी</item>
         <item quantity="other">अगला: %1$s · %2$d स्टॉप बाकी</item>
     </plurals>
+    <string name="onboarding_skip">छोड़ें</string>
+    <string name="onboarding_next">आगे</string>
+    <string name="onboarding_page">पेज %1$d / %2$d</string>
+    <string name="onboarding_welcome_title">हैदराबाद मेट्रो में आपका दोस्त</string>
+    <string name="onboarding_welcome_body">MetroFriend आपको बताता है कि लाइन कब बदलनी है और कब उतरना है। आप ट्रेन में पढ़ सकते हैं, देख सकते हैं या आराम कर सकते हैं।</string>
+    <string name="onboarding_alerts_title">हर बदलाव से पहले अलर्ट</string>
+    <string name="onboarding_alerts_body">यात्रा के दौरान, नोटिफ़िकेशन आपका रूट और अगला स्टेशन दिखाता है। हर बदलाव से पहले और आपके स्टॉप से पहले, MetroFriend आवाज़, वाइब्रेशन और वॉइस से आपको अलर्ट करता है।</string>
+    <string name="onboarding_bubble_title">स्टेशन पर एक बबल</string>
+    <string name="onboarding_bubble_body">जब आप मेट्रो स्टेशन पहुँचते हैं, तो आप जो ऐप इस्तेमाल कर रहे हैं उसके ऊपर एक छोटा बबल दिखता है। कहाँ जाना है चुनने और यात्रा शुरू करने के लिए उसे टैप करें।</string>
+    <string name="onboarding_privacy_title">आपकी लोकेशन आपके फ़ोन में ही रहती है</string>
+    <string name="onboarding_privacy_body">आगे, MetroFriend कुछ अनुमतियाँ माँगेगा ताकि बबल और अलर्ट काम कर सकें।</string>
+    <string name="onboarding_free">मुफ़्त, कोई विज्ञापन नहीं</string>
+    <string name="onboarding_no_login">साइन-इन की ज़रूरत नहीं</string>
+    <string name="onboarding_offline">ऑफ़लाइन काम करता है। इंटरनेट एक्सेस नहीं।</string>
 </resources>
