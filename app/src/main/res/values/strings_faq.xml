@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="faq_title">Questions</string>
+    <string name="faq_section_times">Train times</string>
+    <string name="faq_day_weekdays">Mon–Fri</string>
+    <string name="faq_day_saturday">Saturday</string>
+    <string name="faq_day_sunday">Sunday</string>
+    <string name="faq_every_now">Now every %1$d min</string>
+    <string name="faq_every">Every %1$d min</string>
+    <string name="faq_every_range">Every %1$d–%2$d min</string>
+    <string name="faq_first_last">First and last train</string>
+    <string name="faq_first">First</string>
+    <string name="faq_last">Last</string>
+    <string name="faq_times_note">A taller bar means more trains. Times are approximate, from the Hyderabad Metro Rail timetable.</string>
     <string name="faq_section_app">Using MetroFriend</string>
     <string name="faq_section_metro">Riding the metro</string>
 
@@ -17,10 +28,6 @@
     <string name="faq_official_q">Is MetroFriend an official metro app?</string>
     <string name="faq_official_a">No. MetroFriend is not related to L&amp;T Metro Rail (Hyderabad) Limited or to Hyderabad Metro Rail Limited.</string>
 
-    <string name="faq_hours_q">When does the metro run?</string>
-    <string name="faq_hours_a">The first trains leave the end stations at about 6:00. The last trains leave Miyapur, L B Nagar, Raidurg and Nagole at about 23:00. Stations in the middle of a line get their last train later. For example, the last train from MG Bus Station to Miyapur leaves at about 23:57, and from Parade Ground to Nagole at about 23:31. All times are approximate.</string>
-    <string name="faq_frequency_q">How often do trains come?</string>
-    <string name="faq_frequency_a">Red Line and Blue Line, Monday to Friday: every 4 to 5 minutes from about 7:30 to 11:30 and from 17:00 to 20:30, every 5 to 7 minutes at other times of the day, and every 10 minutes before 7:00 and after 22:00. On Saturday, trains come a little less often. On Sunday: every 5 to 7 minutes from 9:00 to 20:30, and every 8 to 10 minutes before 9:00 and after 20:30. Green Line: every 12 minutes, all day, every day.</string>
     <string name="faq_fare_q">How much does a ticket cost?</string>
     <string name="faq_fare_a">The fare depends on the distance. A single trip costs from about ₹11 to about ₹69. Check the current fare at the ticket counter.</string>
     <string name="faq_ticket_q">How do I buy a ticket?</string>
