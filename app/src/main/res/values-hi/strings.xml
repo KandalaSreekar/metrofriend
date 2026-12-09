@@ -13,7 +13,7 @@
     <string name="setup_continue">जारी रखें</string>
     <string name="setup_later">बाद में सेट करें</string>
     <string name="disclosure_title">MetroFriend बैकग्राउंड में आपकी लोकेशन इस्तेमाल करता है</string>
-    <string name="disclosure_body">जब आप हैदराबाद मेट्रो स्टेशन के पास होते हैं, तब स्टेशन बबल दिखाने के लिए MetroFriend लोकेशन डेटा लेता है, ऐप बंद होने या इस्तेमाल में न होने पर भी।\n\n• MetroFriend आपकी लोकेशन केवल 6:00 से 23:00 के बीच जाँचता है, जब मेट्रो चलती है।\n• MetroFriend आपकी लोकेशन की तुलना आपके फ़ोन में रखी स्टेशन लोकेशन से करता है।\n• MetroFriend आपकी लोकेशन को सेव, शेयर या कहीं नहीं भेजता।\n\nआप इसे कभी भी अपने फ़ोन की लोकेशन सेटिंग्स में बंद कर सकते हैं।</string>
+    <string name="disclosure_body">जब आप हैदराबाद मेट्रो स्टेशन के पास होते हैं, तब स्टेशन बबल दिखाने के लिए MetroFriend लोकेशन डेटा लेता है, ऐप बंद होने या इस्तेमाल में न होने पर भी।\n\n• MetroFriend आपकी लोकेशन केवल 6:00 AM से 11:00 PM के बीच जाँचता है, जब मेट्रो चलती है।\n• MetroFriend आपकी लोकेशन की तुलना आपके फ़ोन में रखी स्टेशन लोकेशन से करता है।\n• MetroFriend आपकी लोकेशन को सेव, शेयर या कहीं नहीं भेजता।\n\nआप इसे कभी भी अपने फ़ोन की लोकेशन सेटिंग्स में बंद कर सकते हैं।</string>
     <string name="disclosure_agree">सहमत हूँ, जारी रखें</string>
     <string name="disclosure_decline">नहीं, धन्यवाद</string>
     <string name="bubble_open_station">स्टेशन दिखाएँ</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_bubble_title">स्टेशन पर एक बबल</string>
     <string name="onboarding_bubble_body">जब आप मेट्रो स्टेशन पहुँचते हैं, तो आप जो ऐप इस्तेमाल कर रहे हैं उसके ऊपर एक छोटा बबल दिखता है। कहाँ जाना है चुनने और यात्रा शुरू करने के लिए उसे टैप करें।</string>
     <string name="onboarding_privacy_title">आपकी लोकेशन आपके फ़ोन में ही रहती है</string>
-    <string name="onboarding_privacy_body">MetroFriend आपकी लोकेशन का इस्तेमाल सिर्फ़ यह पता करने के लिए करता है कि आप किस स्टेशन पर हैं, 6:00 से 23:00 के बीच। आपकी लोकेशन कभी आपके फ़ोन से बाहर नहीं जाती।</string>
+    <string name="onboarding_privacy_body">MetroFriend आपकी लोकेशन का इस्तेमाल सिर्फ़ यह पता करने के लिए करता है कि आप किस स्टेशन पर हैं, 6:00 AM से 11:00 PM के बीच। आपकी लोकेशन कभी आपके फ़ोन से बाहर नहीं जाती।</string>
     <string name="onboarding_free">मुफ़्त, कोई विज्ञापन नहीं</string>
     <string name="onboarding_no_login">साइन-इन की ज़रूरत नहीं</string>
     <string name="onboarding_offline">ऑफ़लाइन काम करता है। इंटरनेट एक्सेस नहीं।</string>

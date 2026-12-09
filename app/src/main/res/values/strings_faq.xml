@@ -23,9 +23,9 @@
     <string name="faq_section_metro">Riding the metro</string>
 
     <string name="faq_bubble_q">Why does the bubble not show at a station?</string>
-    <string name="faq_bubble_a">The bubble shows only between 6:00 and 23:00, and only when MetroFriend is closed. MetroFriend needs location all the time, display over other apps and background use. If one of these is off, the Home tab shows a warning. Tap Fix to turn it on.</string>
+    <string name="faq_bubble_a">The bubble shows only between 6:00 AM and 11:00 PM, and only when MetroFriend is closed. MetroFriend needs location all the time, display over other apps and background use. If one of these is off, the Home tab shows a warning. Tap Fix to turn it on.</string>
     <string name="faq_location_q">Why does MetroFriend need my location all the time?</string>
-    <string name="faq_location_a">MetroFriend finds the station that you are near when the app is closed. Without this permission, the bubble cannot show. Between 23:00 and 6:00, MetroFriend does not check your location.</string>
+    <string name="faq_location_a">MetroFriend finds the station that you are near when the app is closed. Without this permission, the bubble cannot show. Between 11:00 PM and 6:00 AM, MetroFriend does not check your location.</string>
     <string name="faq_privacy_q">Does my location leave my phone?</string>
     <string name="faq_privacy_a">No. MetroFriend has no server and no account. It compares your location with the station locations stored in the app. When you search for a place, the map service on your phone can get the search text, but not your location.</string>
     <string name="faq_alerts_q">How does MetroFriend know when to alert me?</string>

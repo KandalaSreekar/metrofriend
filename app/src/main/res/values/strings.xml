@@ -14,7 +14,7 @@
     <string name="setup_continue">Continue</string>
     <string name="setup_later">Set up later</string>
     <string name="disclosure_title">MetroFriend uses your location in the background</string>
-    <string name="disclosure_body">MetroFriend collects location data to show the station bubble when you are near a Hyderabad Metro station, even when the app is closed or not in use.\n\n• MetroFriend checks your location only between 6:00 and 23:00, when the metro is open.\n• MetroFriend compares your location with the station locations on your phone.\n• MetroFriend does not store, share, or send your location.\n\nYou can turn this off at any time in your phone\'s location settings.</string>
+    <string name="disclosure_body">MetroFriend collects location data to show the station bubble when you are near a Hyderabad Metro station, even when the app is closed or not in use.\n\n• MetroFriend checks your location only between 6:00 AM and 11:00 PM, when the metro is open.\n• MetroFriend compares your location with the station locations on your phone.\n• MetroFriend does not store, share, or send your location.\n\nYou can turn this off at any time in your phone\'s location settings.</string>
     <string name="disclosure_agree">Agree and continue</string>
     <string name="disclosure_decline">No, thanks</string>
     <string name="bubble_open_station">Show station</string>
@@ -207,7 +207,7 @@
     <string name="onboarding_bubble_title">A bubble at the station</string>
     <string name="onboarding_bubble_body">When you reach a metro station, a small bubble shows over the app you are using. Tap it to choose where to go and start your trip.</string>
     <string name="onboarding_privacy_title">Your location stays on your phone</string>
-    <string name="onboarding_privacy_body">MetroFriend uses your location only to find the station you are at, between 6:00 and 23:00. Your location never leaves your phone.</string>
+    <string name="onboarding_privacy_body">MetroFriend uses your location only to find the station you are at, between 6:00 AM and 11:00 PM. Your location never leaves your phone.</string>
     <string name="onboarding_free">Free, with no ads</string>
     <string name="onboarding_no_login">No sign-in</string>
     <string name="onboarding_offline">Works offline. No internet access.</string>

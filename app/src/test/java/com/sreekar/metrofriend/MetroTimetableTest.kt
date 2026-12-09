@@ -33,13 +33,6 @@ class MetroTimetableTest {
     }
 
     @Test
-    fun peakPeriodsMergeNeighbouringSlots() {
-        assertEquals(listOf(8 * 60..11 * 60 + 30, 17 * 60..20 * 60 + 30), MetroTimetable.peakPeriods(MetroLine.BLUE, ServiceDay.WEEKDAY))
-        assertEquals(listOf(9 * 60..20 * 60 + 30), MetroTimetable.peakPeriods(MetroLine.RED, ServiceDay.SUNDAY))
-        assertEquals(emptyList<IntRange>(), MetroTimetable.peakPeriods(MetroLine.GREEN, ServiceDay.WEEKDAY))
-    }
-
-    @Test
     fun firstLastStationsExistOnTheirLine() {
         MetroTimetable.firstLast.forEach { train ->
             val from = assertNotNullStation(train.fromStationId)

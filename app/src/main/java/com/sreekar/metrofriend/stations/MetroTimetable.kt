@@ -94,19 +94,6 @@ object MetroTimetable {
     fun slotAt(line: MetroLine, day: ServiceDay, minuteOfDay: Int): HeadwaySlot? =
         slots(line, day).firstOrNull { minuteOfDay >= it.startMinute && minuteOfDay < it.endMinute }
 
-    fun peakPeriods(line: MetroLine, day: ServiceDay): List<IntRange> {
-        val result = mutableListOf<IntRange>()
-        slots(line, day).filter { it.peak }.forEach { slot ->
-            val last = result.lastOrNull()
-            if (last != null && last.last == slot.startMinute) {
-                result[result.lastIndex] = last.first..slot.endMinute
-            } else {
-                result += slot.startMinute..slot.endMinute
-            }
-        }
-        return result
-    }
-
     fun headwaySecondsAt(line: MetroLine, day: ServiceDay, minuteOfDay: Int): Int? =
         slots(line, day).firstOrNull { minuteOfDay >= it.startMinute && minuteOfDay < it.endMinute }?.seconds
 
