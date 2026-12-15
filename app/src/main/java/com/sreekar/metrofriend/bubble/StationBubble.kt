@@ -284,18 +284,15 @@ class StationBubble(
         bubble?.visibility = View.GONE
         cardOpened = true
         val suggestion = PresetSuggestion.suggest(presets.presets.value, current.id)
-        val suggestedRoute = suggestion?.let { RoutePlanner.plan(it.fromStationId, it.toStationId) }
         log.add(
             "BUBBLE",
             "Card opened at ${current.name}: " +
-                (suggestion?.let { "asked about route '${it.name}' to ${MetroStations.byId(it.toStationId)?.name}" } ?: "no preset starts here") + ".",
+                (suggestion?.let { "suggested '${it.name}' to ${MetroStations.byId(it.toStationId)?.name}" } ?: "no preset suggested") + ".",
         )
         card.show {
             AppTheme(themeMode()) {
                 StationCardOverlay(
-                    station = current,
                     suggestion = suggestion,
-                    suggestedRoute = suggestedRoute,
                     onStartSuggestion = { suggestion?.let(::startPreset) },
                     onSomewhereElse = { openWhereTo(current) },
                     onNotTakingMetro = ::dismiss,
@@ -314,9 +311,10 @@ class StationBubble(
     }
 
     private fun startPreset(preset: PresetRoute) {
-        val route = RoutePlanner.plan(preset.fromStationId, preset.toStationId) ?: return
-        log.add("BUBBLE", "Yes, started route '${preset.name}'.")
-        station?.let { dismissed[it.id] = "your trip started here" }
+        val current = station ?: return
+        val route = RoutePlanner.plan(current.id, preset.toStationId) ?: return
+        log.add("BUBBLE", "Going to '${preset.name}' from ${current.name}.")
+        dismissed[current.id] = "your trip started here"
         removeAll()
         tripManager.start(route, preset.reminder)
     }

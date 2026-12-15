@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -42,6 +44,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +68,7 @@ fun RoutesScreen(
     onAdd: () -> Unit,
     onEdit: (PresetRoute) -> Unit,
     onStart: (PresetRoute) -> Unit,
+    onJoinTrip: () -> Unit,
     onEndTrip: () -> Unit,
     onFixSetup: () -> Unit,
     onOpenLog: () -> Unit,
@@ -102,6 +106,8 @@ fun RoutesScreen(
             }
             if (trip != null) {
                 item { ActiveTripCard(trip, onEndTrip, onEditGuide) }
+            } else {
+                item(key = "join-trip") { JoinTripCard(onJoinTrip) }
             }
             item {
                 Text(
@@ -137,6 +143,48 @@ private fun SetupWarningCard(onFix: () -> Unit) {
             Text(stringResource(R.string.routes_setup_warning_body), style = MaterialTheme.typography.bodyMedium, color = colors.onErrorContainer)
             Spacer(Modifier.height(12.dp))
             Button(onClick = onFix) { Text(stringResource(R.string.routes_setup_fix)) }
+        }
+    }
+}
+
+@Composable
+private fun JoinTripCard(onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = colors.secondaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_metro),
+                contentDescription = null,
+                tint = colors.onSecondaryContainer,
+                modifier = Modifier.size(28.dp),
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.join_trip_card_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.onSecondaryContainer,
+                )
+                Text(
+                    stringResource(R.string.join_trip_card_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSecondaryContainer.copy(alpha = 0.85f),
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = colors.onSecondaryContainer,
+            )
         }
     }
 }

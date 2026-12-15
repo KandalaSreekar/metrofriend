@@ -7,11 +7,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,7 +17,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,16 +30,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sreekar.metrofriend.R
 import com.sreekar.metrofriend.data.PresetRoute
-import com.sreekar.metrofriend.stations.MetroRoute
-import com.sreekar.metrofriend.stations.MetroStation
-import com.sreekar.metrofriend.stations.MetroStations
-import com.sreekar.metrofriend.stations.RoutePlanner
 
 @Composable
 fun StationCardOverlay(
-    station: MetroStation,
     suggestion: PresetRoute?,
-    suggestedRoute: MetroRoute?,
     onStartSuggestion: () -> Unit,
     onSomewhereElse: () -> Unit,
     onNotTakingMetro: () -> Unit,
@@ -56,9 +46,7 @@ fun StationCardOverlay(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
     ) {
         StationCard(
-            station = station,
             suggestion = suggestion,
-            suggestedRoute = suggestedRoute,
             onStartSuggestion = onStartSuggestion,
             onSomewhereElse = onSomewhereElse,
             onNotTakingMetro = onNotTakingMetro,
@@ -73,9 +61,7 @@ fun StationCardOverlay(
 
 @Composable
 fun StationCard(
-    station: MetroStation,
     suggestion: PresetRoute?,
-    suggestedRoute: MetroRoute?,
     onStartSuggestion: () -> Unit,
     onSomewhereElse: () -> Unit,
     onNotTakingMetro: () -> Unit,
@@ -87,41 +73,17 @@ fun StationCard(
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
     ) {
-        Column(Modifier.padding(24.dp)) {
-            Text(stringResource(R.string.station_card_label), style = MaterialTheme.typography.labelLarge, color = colors.primary)
-            Spacer(Modifier.height(4.dp))
-            Text(station.name, style = MaterialTheme.typography.headlineSmall, color = colors.onSurface)
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                station.lines.forEach { LineChip(it) }
-            }
-            Spacer(Modifier.height(20.dp))
-            if (suggestion != null && suggestedRoute != null) {
-                Surface(shape = RoundedCornerShape(20.dp), color = colors.primaryContainer) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(
-                            stringResource(R.string.station_card_question, suggestedRoute.to.name),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = colors.onPrimaryContainer,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            suggestion.name + " · " +
-                                stringResource(R.string.route_from_to, suggestedRoute.from.name, suggestedRoute.to.name) +
-                                " · " + routeSummary(suggestedRoute),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.onPrimaryContainer,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Button(onClick = onStartSuggestion, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.station_card_yes))
-                        }
-                    }
+        Column(
+            Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (suggestion != null) {
+                Button(onClick = onStartSuggestion, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.station_card_going_to, suggestion.name))
                 }
-                Spacer(Modifier.height(12.dp))
             }
             OutlinedButton(onClick = onSomewhereElse, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.station_card_somewhere_else))
+                Text(stringResource(R.string.station_card_going_somewhere_else))
             }
             TextButton(onClick = onNotTakingMetro, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.station_card_not_taking))
@@ -135,9 +97,7 @@ fun StationCard(
 private fun StationCardPreview() {
     MaterialTheme {
         StationCard(
-            station = MetroStations.require("miyapur"),
-            suggestion = PresetRoute("1", "Work", "miyapur", "hitec-city"),
-            suggestedRoute = RoutePlanner.plan("miyapur", "hitec-city"),
+            suggestion = PresetRoute("1", "Work", "chaitanyapuri", "durgam-cheruvu"),
             onStartSuggestion = {},
             onSomewhereElse = {},
             onNotTakingMetro = {},

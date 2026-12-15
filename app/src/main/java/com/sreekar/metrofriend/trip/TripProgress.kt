@@ -40,17 +40,26 @@ class TripProgress(
     val reminder: StopReminder? = null,
     private val matchRadiusMeters: Double = MATCH_RADIUS_METERS,
     private val words: TripWords = TripWords.English,
+    startIndex: Int = 0,
 ) {
     val path: List<MetroStation> = route.path
+    private val initialIndex: Int = startIndex.coerceIn(0, (path.lastIndex - 1).coerceAtLeast(0))
     val alerts: List<TripAlert> = buildAlerts()
     private val fired = mutableSetOf<Int>()
-    var reachedIndex: Int = 0
+    var reachedIndex: Int = initialIndex
         private set
     var arrived: Boolean = false
         private set
     val good: Boolean get() = arrived && offRouteAlerts == 0
     private var offRouteAt: String? = null
     private var offRouteAlerts = 0
+
+    init {
+        alerts.forEachIndexed { i, alert ->
+            val dueAt = if (alert.atStation) alert.alertAtIndex else alert.alertAtIndex + 1
+            if (initialIndex >= dueAt) fired += i
+        }
+    }
 
     fun onLocation(latitude: Double, longitude: Double): List<TripEvent> {
         offRoute(latitude, longitude)?.let { return listOf(it) }
@@ -103,7 +112,7 @@ class TripProgress(
         return events
     }
 
-    fun start(): List<TripEvent> = advanceTo(0, force = true)
+    fun start(): List<TripEvent> = advanceTo(initialIndex, force = true)
 
     private fun advanceTo(index: Int, force: Boolean = false): List<TripEvent> {
         if (index <= reachedIndex && !force) return emptyList()

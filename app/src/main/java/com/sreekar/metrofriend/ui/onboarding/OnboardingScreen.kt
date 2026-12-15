@@ -227,9 +227,9 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     title = stringResource(R.string.onboarding_privacy_title),
                     body = stringResource(R.string.onboarding_privacy_body),
                     hint = when (locationStep) {
-                        LocationStep.LOCATION -> stringResource(R.string.setup_location_body)
-                        LocationStep.BACKGROUND -> stringResource(R.string.setup_background_body)
-                        LocationStep.BATTERY -> stringResource(R.string.setup_battery_body)
+                        LocationStep.LOCATION -> stringResource(R.string.onboarding_hint_location)
+                        LocationStep.BACKGROUND -> stringResource(R.string.onboarding_hint_background)
+                        LocationStep.BATTERY -> stringResource(R.string.onboarding_hint_battery)
                         null -> null
                     },
                     granted = state.location && state.backgroundLocation && state.battery,

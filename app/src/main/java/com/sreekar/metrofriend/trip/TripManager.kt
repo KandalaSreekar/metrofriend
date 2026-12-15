@@ -32,23 +32,33 @@ class TripManager(context: Context, private val log: EventLog, private val words
 
     val isActive: Boolean get() = progress != null
 
-    fun start(route: MetroRoute, reminder: StopReminder? = null) {
-        val trip = TripProgress(route, reminder, words = words)
-        val reminderStation = reminder?.stationId?.let { id -> trip.path.drop(1).dropLast(1).firstOrNull { it.id == id } }
+    fun start(route: MetroRoute, reminder: StopReminder? = null, startIndex: Int = 0) {
+        val index = startIndex.coerceIn(0, (route.path.lastIndex - 1).coerceAtLeast(0))
+        val trip = TripProgress(route, reminder, words = words, startIndex = index)
+        val reminderStation = reminder?.stationId?.let { id ->
+            trip.path.subList((index + 1).coerceAtMost(trip.path.lastIndex), trip.path.lastIndex).firstOrNull { it.id == id }
+        }
+        val stopsLeft = trip.path.lastIndex - index
+        val summary = if (index == 0) {
+            "Trip started: ${route.from.name} to ${route.to.name}, $stopsLeft stops."
+        } else {
+            val next = trip.path.getOrNull(index + 1)?.name ?: route.to.name
+            "Trip joined on train: next stop $next to ${route.to.name}, $stopsLeft stops left."
+        }
         log.add(
             "TRIP",
-            "Trip started: ${route.from.name} to ${route.to.name}, ${route.stops} stops." +
-                (reminderStation?.let { " Reminder at ${it.name}." } ?: ""),
+            summary + (reminderStation?.let { " Reminder at ${it.name}." } ?: ""),
         )
         prefs.edit {
             putString(KEY_FROM, route.from.id)
             putString(KEY_TO, route.to.id)
+            putInt(KEY_START_INDEX, index)
             putString(KEY_REMINDER_STATION, reminder?.stationId)
             putString(KEY_REMINDER_MESSAGE, reminder?.message)
             putString(KEY_REMINDER_PHONE, reminder?.phone)
         }
         progress = trip
-        _state.value = TripState(route, route.from, trip.path.getOrNull(1), route.stops, arrivalAt(route, 0))
+        _state.value = TripState(route, trip.path[index], trip.path.getOrNull(index + 1), stopsLeft, arrivalAt(route, index))
         ContextCompat.startForegroundService(appContext, Intent(appContext, TripService::class.java))
     }
 
@@ -70,7 +80,8 @@ class TripManager(context: Context, private val log: EventLog, private val words
         } else {
             null
         }
-        progress = TripProgress(route, reminder, words = words)
+        val startIndex = prefs.getInt(KEY_START_INDEX, 0)
+        progress = TripProgress(route, reminder, words = words, startIndex = startIndex)
         return true
     }
 
@@ -78,8 +89,11 @@ class TripManager(context: Context, private val log: EventLog, private val words
         val trip = progress ?: return
         events.forEach { event ->
             when (event) {
-                is TripEvent.Progress -> _state.value =
-                    TripState(trip.route, event.current, event.next, event.stopsLeft, arrivalAt(trip.route, event.index))
+                is TripEvent.Progress -> {
+                    prefs.edit { putInt(KEY_START_INDEX, event.index) }
+                    _state.value =
+                        TripState(trip.route, event.current, event.next, event.stopsLeft, arrivalAt(trip.route, event.index))
+                }
                 is TripEvent.Arrived -> clear()
                 is TripEvent.Alert, is TripEvent.OffRoute -> Unit
             }
@@ -98,6 +112,7 @@ class TripManager(context: Context, private val log: EventLog, private val words
     private companion object {
         const val KEY_FROM = "from"
         const val KEY_TO = "to"
+        const val KEY_START_INDEX = "start_index"
         const val KEY_REMINDER_STATION = "reminder_station"
         const val KEY_REMINDER_MESSAGE = "reminder_message"
         const val KEY_REMINDER_PHONE = "reminder_phone"

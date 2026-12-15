@@ -57,11 +57,13 @@ import com.sreekar.metrofriend.ui.setup.SetupScreen
 import com.sreekar.metrofriend.ui.setup.currentSetupState
 import com.sreekar.metrofriend.ui.theme.AppTheme
 import com.sreekar.metrofriend.ui.times.TimingsScreen
+import com.sreekar.metrofriend.ui.trip.JoinTripScreen
 import com.sreekar.metrofriend.ui.trip.WhereToScreen
 
 private sealed interface Screen {
     data object Routes : Screen
     data class EditRoute(val preset: PresetRoute?) : Screen
+    data object JoinTrip : Screen
     data object Setup : Screen
     data object Log : Screen
     data object Settings : Screen
@@ -76,6 +78,7 @@ private val ScreenSaver = Saver<Screen, String>(
             Screen.Settings -> "settings"
             Screen.ShareQr -> "share_qr"
             Screen.FullMap -> "full_map"
+            Screen.JoinTrip -> "join_trip"
             else -> "routes"
         }
     },
@@ -84,6 +87,7 @@ private val ScreenSaver = Saver<Screen, String>(
             "settings" -> Screen.Settings
             "share_qr" -> Screen.ShareQr
             "full_map" -> Screen.FullMap
+            "join_trip" -> Screen.JoinTrip
             else -> Screen.Routes
         }
     },
@@ -218,6 +222,7 @@ private fun Root(
                             onStart = { preset ->
                                 RoutePlanner.plan(preset.fromStationId, preset.toStationId)?.let { app.tripManager.start(it, preset.reminder) }
                             },
+                            onJoinTrip = { screen = Screen.JoinTrip },
                             onEditGuide = { screen = Screen.EditGuide(it, Screen.Routes) },
                             onEndTrip = app.tripManager::stop,
                             onFixSetup = { screen = Screen.Setup },
@@ -285,6 +290,15 @@ private fun Root(
             }
             Screen.ShareQr -> ShareQrScreen(onBack = { screen = Screen.Settings })
             Screen.FullMap -> FullMapScreen(onBack = { screen = Screen.Routes })
+            Screen.JoinTrip -> JoinTripScreen(
+                presets = presets,
+                locationSource = app.locationSource,
+                onStart = { route, reminder, startIndex ->
+                    app.tripManager.start(route, reminder, startIndex)
+                    screen = Screen.Routes
+                },
+                onBack = { screen = Screen.Routes },
+            )
             Screen.Setup -> SetupScreen(onFinish = {
                 setupComplete = currentSetupState(context).complete
                 screen = Screen.Routes
